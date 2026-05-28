@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班級寵物養成系統 Pro - 覃詩修正版</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+        :root { --primary: #ff6b81; --secondary: #48dbfb; --accent: #ffeb3b; --success: #1dd1a1; --warning: #feca57; --danger: #ff4757; --text-dark: #2f3542; --bg-light: #f1f2f6; --ui-border: #353b48; --ui-bg: #f3e8d2; --bg-theme1: linear-gradient(to bottom, #fffaf0 0%, #fffaf0 12%, #a67c52 12%, #a67c52 16%, #2E5C3A 16%, #2E5C3A 56%, #a67c52 56%, #a67c52 60%, #fffaf0 60%, #fffaf0 68%, #d6a06f 68%, #d6a06f 75%, #c89362 75%, #c89362 82%, #ba8554 82%, #ba8554 90%, #ac7847 90%, #ac7847 100%); --bg-theme2: linear-gradient(to bottom, #fff0e6 0%, #fff0e6 12%, #8c5a3c 12%, #8c5a3c 16%, #254B2F 16%, #254B2F 56%, #8c5a3c 56%, #8c5a3c 60%, #fff0e6 60%, #fff0e6 68%, #c78b5a 68%, #c78b5a 75%, #b97e4d 75%, #b97e4d 82%, #ab7140 82%, #ab7140 90%, #9d6433 90%, #9d6433 100%); --bg-theme3: linear-gradient(to bottom, #e0e5ec 0%, #e0e5ec 12%, #6b5240 12%, #6b5240 16%, #1C3A24 16%, #1C3A24 56%, #6b5240 56%, #6b5240 60%, #e0e5ec 60%, #e0e5ec 68%, #9f8168 68%, #9f8168 75%, #91745b 75%, #91745b 82%, #83674e 82%, #83674e 90%, #755a41 90%, #755a41 100%); --bg-theme4: linear-gradient(to bottom, #2d3436 0%, #2d3436 12%, #4a3629 12%, #4a3629 16%, #132918 16%, #132918 56%, #4a3629 56%, #4a3629 60%, #2d3436 60%, #2d3436 68%, #664d3b 68%, #664d3b 75%, #5a412f 75%, #5a412f 82%, #4e3523 82%, #4e3523 90%, #422917 90%, #422917 100%); }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        input, select, textarea { user-select: auto; -webkit-user-select: auto; }
+        .selectable-text { user-select: text !important; -webkit-user-select: text !important; cursor: auto !important; }
+        body { font-family: 'Varela Round', 'Microsoft JhengHei', sans-serif; background-color: #2f3542; margin: 0; padding: 10px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-dark); }
+        .app-container { background: var(--ui-bg); width: 98vw; max-width: 1800px; height: 96vh; border-radius: 16px; box-shadow: 8px 8px 0px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; border: 8px solid var(--ui-border); position: relative; }
+        @media (min-width: 900px) { .app-container { flex-direction: row; } }
+        .mute-btn { position: absolute; top: 15px; left: 15px; z-index: 100; background: var(--ui-bg); border: 4px solid var(--ui-border); border-radius: 50%; width: 45px; height: 45px; font-size: 1.4rem; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 0 var(--ui-border); transition: all 0.1s; }
+        .mute-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ui-border); }
+        .class-header { background: #e6d4b8; padding: 10px 15px 10px 70px; border-bottom: 3px solid var(--ui-border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .class-select { padding: 8px 10px; border-radius: 8px; border: 3px solid var(--ui-border); font-family: inherit; font-weight: bold; font-size: 1.2rem; background: white; color: var(--ui-border); cursor: pointer; flex: 1; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        .class-manage-btn { background: var(--warning); border: 3px solid var(--ui-border); border-radius: 8px; width: 42px; height: 42px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--ui-border); transition: transform 0.1s; font-size: 1.3rem; }
+        .class-manage-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ui-border); }
+        .left-panel { flex: 1; display: flex; flex-direction: column; background: var(--ui-bg); border-right: 6px solid var(--ui-border); }
+        .header { text-align: center; padding: 15px; padding-top: 20px; background-color: #e6d4b8; border-bottom: 6px solid var(--ui-border); }
+        .level-badge { font-size: 2.2rem; font-weight: bold; color: white; background: #ff9f43; padding: 5px 30px; border-radius: 12px; border: 4px solid var(--ui-border); box-shadow: 0 4px 0 #cc8e35; display: inline-block; margin-bottom: 10px; text-shadow: 2px 2px 0px rgba(0,0,0,0.2); }
+        .daily-quote { font-size: 1.3rem; color: var(--ui-border); font-weight: bold; text-shadow: 1px 1px 0px white; }
+        .stage { flex: 1; position: relative; display: flex; justify-content: center; align-items: flex-end; background: var(--bg-theme1); transition: background 1s ease; min-height: 250px; border: 6px solid var(--ui-border); border-radius: 12px; margin: 15px; box-shadow: inset 0 0 20px rgba(0,0,0,0.15); }
+        .stage::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: radial-gradient(rgba(255,255,255,0.08) 2.5px, transparent 2.5px); background-size: 24px 24px; pointer-events: none; z-index: 2; border-radius: 6px; }
+        .stage-decor { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; border-radius: 6px; overflow: hidden; filter: blur(2.5px); opacity: 0.6; }
+        .pet-name-tag { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.95); padding: 5px 15px; border-radius: 20px; border: 3px solid var(--ui-border); font-weight: bold; color: var(--ui-border); z-index: 10; box-shadow: 0 4px 0 rgba(0,0,0,0.15); display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+        .edit-name-btn { background: #ffeb3b; border: 2px solid var(--ui-border); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; display: flex; justify-content: center; align-items: center; padding: 0; font-size: 12px; box-shadow: 0 2px 0 var(--ui-border); pointer-events: auto; }
+        .edit-name-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ui-border); }
+        .pet-container { width: 280px; height: 280px; position: relative; bottom: 5px; cursor: pointer; z-index: 5; }
+        .pet-svg { width: 100%; height: 100%; filter: drop-shadow(0 15px 10px rgba(0,0,0,0.25)); display: none; overflow: visible; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.6s ease; }
+        .pet-svg.active { display: block; }
+        .pet-svg.evolved { transform: scale(1.2) translateY(-10px); filter: drop-shadow(0 20px 20px rgba(255, 234, 167, 0.8)); }
+        .morph { display: none; transition: opacity 0.3s; }
+        [data-pet="1"] .m-1, [data-pet="2"] .m-2, [data-pet="3"] .m-3, [data-pet="4"] .m-4, [data-pet="5"] .m-5, [data-pet="6"] .m-6, [data-pet="7"] .m-7, [data-pet="8"] .m-8, [data-pet="9"] .m-9, [data-pet="10"] .m-10, [data-pet="11"] .m-11, [data-pet="12"] .m-12, [data-pet="13"] .m-13, [data-pet="14"] .m-14, [data-pet="15"] .m-15, [data-pet="16"] .m-16, [data-pet="17"] .m-17, [data-pet="18"] .m-18, [data-pet="19"] .m-19, [data-pet="20"] .m-20 { display: block !important; }
+        .anime-float { animation: animeFloat 3s ease-in-out infinite; transform-origin: center; }
+        .anime-breathe { animation: animeBreathe 2.5s ease-in-out infinite; transform-origin: 50px 85px; }
+        .anime-shadow { animation: animeShadow 3s ease-in-out infinite; transform-origin: 50px 92px; }
+        .anime-blink { animation: animeBlink 4s infinite; }
+        .anime-wag { animation: tailWag 2s ease-in-out infinite; transform-origin: 80px 75px; }
+        .anime-flutter { animation: wingFlutter 0.4s infinite alternate ease-in-out; transform-origin: 50px 50px; }
+        .anime-spin { animation: spin 4s linear infinite; transform-origin: 50px 50px; }
+        .anime-wave { animation: wandWave 0.6s infinite alternate ease-in-out; }
+        @keyframes animeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        @keyframes animeBreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+        @keyframes animeShadow { 0%, 100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(0.7); opacity: 0.15; } }
+        @keyframes animeBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+        @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+        @keyframes wingFlutter { 0% { transform: rotate(-10deg) scaleX(0.85); } 100% { transform: rotate(10deg) scaleX(1); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes wandWave { 0% { transform: rotate(-5deg); } 100% { transform: rotate(15deg); } }
+        @keyframes jiggle { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2deg); } }
+        .jump { animation: jumpAnim 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        @keyframes jumpAnim { 0% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-60px) scaleY(1.05); } 100% { transform: translateY(0) scaleY(1); } }
+        .status-board { display: flex; justify-content: space-around; padding: 15px; background: #e6d4b8; border-top: 6px solid var(--ui-border); }
+        .status-item { flex: 1; margin: 0 10px; text-align: center; }
+        .status-label { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; color: var(--ui-border); }
+        .bar-bg { background: #2d3436; height: 22px; border-radius: 6px; overflow: hidden; border: 3px solid var(--ui-border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+        .bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+        .ai-btn { background: linear-gradient(45deg, #a29bfe, #fd79a8); border: 2px solid var(--ui-border); border-radius: 50%; width: 28px; height: 28px; font-size: 14px; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; margin-left: 5px; box-shadow: 0 2px 0 var(--ui-border); color: white; transition: transform 0.1s; vertical-align: middle; }
+        .ai-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ui-border); }
+        .exp-wrap { padding: 15px; background: var(--ui-bg); text-align: center; border-top: 4px dashed var(--ui-border); }
+        .exp-bar-bg { background: #2d3436; height: 35px; border-radius: 10px; position: relative; margin-top: 5px; border: 4px solid var(--ui-border); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); overflow: hidden; }
+        .exp-bar-fill { background: linear-gradient(to bottom, #f1c40f, #e67e22); height: 100%; border-radius: 4px; transition: width 0.5s; position: relative; }
+        .exp-text { position: absolute; top: 0; left: 0; right: 0; line-height: 27px; font-weight: bold; color: white; text-shadow: 2px 2px 0 var(--ui-border); font-size: 1.3rem;}
+        .right-panel { flex: 1.4; display: flex; flex-direction: column; background: var(--ui-bg); }
+        .tabs { display: flex; background: #d1c1a3; border-bottom: 6px solid var(--ui-border); }
+        .tab { flex: 1; padding: 15px 5px; text-align: center; font-weight: bold; font-size: 1.1rem; cursor: pointer; color: #8c7362; border-bottom: 4px solid transparent; transition: all 0.2s; }
+        .tab:hover { background: rgba(255,255,255,0.3); }
+        .tab.active { color: var(--ui-border); border-bottom: 4px solid var(--primary); background: var(--ui-bg); }
+        .tab-content { flex: 1; padding: 20px; overflow-y: auto; display: none; }
+        .tab-content.active { display: block; }
+        .action-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+        .action-grid.edit-mode .btn { animation: jiggle 0.3s infinite alternate; opacity: 0.8; pointer-events: none; }
+        .action-grid.edit-mode .del-action-btn { display: flex; }
+        .btn { border: 4px solid var(--ui-border); border-radius: 12px; padding: 15px 10px; font-size: 1.2rem; font-weight: bold; color: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 0 var(--ui-border); transition: all 0.1s; text-shadow: 1px 1px 0 rgba(0,0,0,0.3); }
+        .btn:active { transform: translateY(6px); box-shadow: 0 0 0 var(--ui-border); }
+        .btn span { font-size: 2rem; margin-bottom: 5px; }
+        .btn-green { background-color: var(--success); } .btn-blue { background-color: var(--secondary); color: var(--text-dark); text-shadow: none; } .btn-yellow { background-color: var(--warning); color: var(--ui-border); text-shadow: none;} .btn-red { background-color: var(--danger); } .btn-gray { background-color: #a4b0be; }
+        .section-title { font-size: 1.3rem; color: var(--ui-border); margin: 0 0 15px 0; border-left: 6px solid var(--primary); padding-left: 10px; display:flex; justify-content:space-between; align-items:center; }
+        .task-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; align-items: start; }
+        .task-item { background: #e6d4b8; border: 3px solid var(--ui-border); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; color: var(--ui-border); font-weight: bold; transition: transform 0.2s, box-shadow 0.2s, background 0.3s; }
+        .task-item.done { background: #c8d6b9; border-color: var(--success); opacity: 0.8; transform: scale(0.98); box-shadow: none; }
+        .task-text { transition: all 0.3s; word-break: break-word; line-height: 1.3; padding-right: 5px; }
+        .task-item.done .task-text { text-decoration: line-through; opacity: 0.6; color: #555; }
+        .task-btn { background: var(--success); color: white; border: 3px solid var(--ui-border); padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 var(--ui-border); transition: all 0.1s; flex-shrink: 0;}
+        .task-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ui-border); }
+        .task-item .task-del-btn { display: none !important; background: var(--danger) !important; border-color: var(--danger) !important; padding: 5px 10px !important; }
+        .task-list.edit-mode .task-item .task-del-btn { display: block !important; }
+        .rank-item { display: flex; align-items: center; background: #e6d4b8; border: 3px solid var(--ui-border); border-radius: 12px; padding: 10px 15px; font-weight: bold; color: var(--ui-border); transition: transform 0.2s; box-shadow: 0 3px 0 rgba(0,0,0,0.1); }
+        .rank-item.rank-1 { background: #fff9c4; border-color: #fbc02d; box-shadow: 0 3px 0 #f9a825; }
+        .rank-item.rank-2 { background: #f5f5f5; border-color: #9e9e9e; box-shadow: 0 3px 0 #757575; }
+        .rank-item.rank-3 { background: #ffe0b2; border-color: #ff9800; box-shadow: 0 3px 0 #f57c00; }
+        .rank-num { font-size: 1.8rem; width: 45px; text-align: center; margin-right: 15px; text-shadow: 2px 2px 0px rgba(0,0,0,0.1); }
+        .rank-name { flex: 1; font-size: 1.2rem; word-break: break-word; }
+        .rank-pts { font-size: 1.4rem; color: #1e3799; text-shadow: 1px 1px 0px white; }
+        .action-btn-wrapper { position: relative; }
+        .del-action-btn { display: none; position: absolute; top: -8px; right: -8px; background: var(--danger); color: white; border: 3px solid var(--ui-border); border-radius: 50%; width: 28px; height: 28px; font-size: 14px; font-weight: bold; cursor: pointer; justify-content: center; align-items: center; box-shadow: 0 3px 0 var(--ui-border); z-index: 10; }
+        .student-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+        .student-item { display: flex; justify-content: space-between; align-items: center; background: #e6d4b8; padding: 8px 10px; border-radius: 10px; border: 3px solid var(--ui-border); font-weight: bold; color: var(--ui-border);}
+        .student-pts { font-weight: bold; color: #1e3799; font-size: 1.05rem; text-shadow: 1px 1px 0px white;} 
+        .student-actions { display: flex; align-items: center; flex-shrink: 0; }
+        .student-actions button { background: white; border: 3px solid var(--ui-border); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 var(--ui-border); margin-left: 4px; display: flex; justify-content: center; align-items: center; padding: 0; font-size: 0.9rem;}
+        .student-actions .student-del-btn { display: none !important; background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        .student-list.edit-mode .student-actions .student-del-btn { display: flex !important; }
+        .add-student-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        .add-student-box input { flex: 1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; font-size: 1rem; background: #e6d4b8; color: var(--ui-border); font-weight: bold;}
+        .sys-btn-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .sys-btn { flex: 1; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; border: 3px solid var(--ui-border); box-shadow: 0 4px 0 var(--ui-border); text-align: center; transition: transform 0.1s; font-size: 1.1rem; }
+        .sys-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ui-border); }
+        .history-list { font-size: 0.95rem; color: #555; }
+        .history-item { padding: 10px 0; border-bottom: 1px dashed var(--ui-border); display: flex; gap: 10px;}
+        .history-time { color: #a4b0be; font-size: 0.85rem; }
+        .floating-text { position: absolute; font-size: 2.5rem; font-weight: bold; color: #ffeb3b; text-shadow: 2px 2px 0 var(--ui-border), -2px -2px 0 var(--ui-border); pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 20; }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-100px) scale(1.5); } }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal { background: var(--ui-bg); padding: 30px; border-radius: 16px; text-align: center; max-width: 90%; width: 500px; transform: scale(0.8); transition: transform 0.3s; border: 8px solid var(--ui-border); box-shadow: 8px 8px 0px rgba(0,0,0,0.5); }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal h2 { font-size: 2.2rem; color: var(--primary); margin-top: 0; text-shadow: 1px 1px 0px var(--ui-border); }
+        .modal-btn { background: var(--success); color: white; border: 4px solid var(--ui-border); padding: 15px 40px; font-size: 1.3rem; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 15px; box-shadow: 0 6px 0 var(--ui-border); text-shadow: 1px 1px 0 rgba(0,0,0,0.3);}
+        .modal-btn:active { transform: translateY(6px); box-shadow: 0 0 0 var(--ui-border); }
+        .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 15px 0; }
+        .pet-card { position: relative; background: #e6d4b8; border: 4px solid var(--ui-border); border-radius: 12px; padding: 10px 5px; cursor: pointer; text-align:center; font-weight:bold; color: var(--ui-border); transition: transform 0.2s;}
+        .pet-card:hover:not(.locked) { transform: scale(1.05); }
+        .pet-card.selected { border-color: var(--primary); background: #fff0f2; box-shadow: inset 0 0 10px rgba(255,107,129,0.3);}
+        .pet-card.locked { filter: grayscale(100%) brightness(0.9); opacity: 0.6; cursor: not-allowed; }
+        .pet-badge { position: absolute; top: -8px; right: -8px; font-size: 1.4rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); animation: floatUp 2s ease-in-out infinite alternate; }
+        .chest-icon { font-size: 5rem; animation: shake 0.5s infinite; text-shadow: 3px 3px 0px var(--ui-border);}
+        @keyframes shake { 0% {transform: rotate(0deg);} 25% {transform: rotate(-10deg);} 50% {transform: rotate(0deg);} 75% {transform: rotate(10deg);} 100% {transform: rotate(0deg);} }
+        .emoji-picker { position: absolute; display: none; grid-template-columns: repeat(6, 1fr); gap: 8px; background: var(--ui-bg); border: 4px solid var(--ui-border); border-radius: 12px; padding: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.3); z-index: 1000; }
+        .emoji-picker button { background: transparent; border: none; font-size: 1.6rem; cursor: pointer; border-radius: 8px; transition: transform 0.1s, background 0.1s; padding: 5px; }
+        .emoji-picker button:hover { background: rgba(0,0,0,0.1); transform: scale(1.2); }
+        .icon-btn { width: 50px; padding: 0; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold; text-align: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 3px 0 var(--ui-border); display: flex; justify-content: center; align-items: center; }
+        .icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ui-border); }
+        
+        .clickable-icon { font-size: 1.6rem; cursor: pointer; transition: transform 0.2s; display: inline-block; }
+        .clickable-icon:hover { transform: scale(1.3) rotate(-10deg); }
+        .input-group { display: flex; gap: 5px; margin-bottom: 15px; align-items: stretch; }
+
+        @media (max-width: 899px) {
+            body { padding: 0; background: var(--ui-bg); overflow: auto; }
+            .app-container { width: 100vw; min-height: 100vh; height: auto; border: none; border-radius: 0; display: flex; flex-direction: column; }
+            .left-panel { flex: none; border-right: none; border-bottom: 6px solid var(--ui-border); height: auto; }
+            .right-panel { flex: none; height: auto; overflow: visible; }
+            .tab-content { overflow-y: visible; }
+            .class-header { padding: 10px 10px 10px 60px; }
+            .mute-btn { top: 10px; left: 10px; }
+            .stage { min-height: 200px; }
+            .pet-container { width: 220px; height: 220px; }
+            .tabs { overflow-x: auto; white-space: nowrap; }
+        }
+        @media (max-width: 480px) {
+            body { overflow: hidden; }
+            .app-container { height: 100vh; height: 100dvh; }
+            .left-panel { height: 42%; flex: 0 0 42%; display: flex; flex-direction: column; }
+            .right-panel { height: 58%; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+            .class-header { padding: 5px 5px 5px 45px; border-bottom-width: 2px; }
+            .class-select { font-size: 0.95rem; padding: 4px; border-width: 2px; flex: 1; width: 0; text-overflow: ellipsis; }
+            .class-manage-btn { width: 30px; height: 30px; font-size: 1rem; border-width: 2px; flex-shrink: 0; }
+            .mute-btn { width: 30px; height: 30px; font-size: 1rem; top: 5px; left: 5px; border-width: 2px; }
+            .header { padding: 5px; border-bottom-width: 3px; }
+            .level-badge { font-size: 1.1rem; padding: 2px 10px; margin-bottom: 4px; border-width: 2px; }
+            .daily-quote { font-size: 0.85rem; padding: 6px 12px; }
+            .ai-btn { width: 22px; height: 22px; font-size: 11px; }
+            .stage { min-height: 0; flex: 1; margin: 4px; border-width: 3px; border-radius: 8px; }
+            .pet-container { width: 140px; height: 140px; bottom: 5px; }
+            .pet-name-tag { font-size: 0.8rem; padding: 2px 8px; top: 5px; right: 5px; border-width: 2px; }
+            .status-board { padding: 5px; border-top-width: 3px; }
+            .status-label { font-size: 0.8rem; margin-bottom: 2px; }
+            .bar-bg { height: 10px; border-width: 2px; }
+            .exp-wrap { padding: 5px; border-top-width: 2px; }
+            .exp-wrap strong { font-size: 0.9rem !important; margin-bottom: 2px !important; }
+            .exp-bar-bg { height: 16px; border-width: 2px; margin-top: 2px; }
+            .exp-text { font-size: 0.85rem; line-height: 16px; }
+            .exp-wrap div:last-child { display: none; }
+            .tabs { padding-bottom: 0; border-bottom-width: 3px; }
+            .tab { padding: 8px 12px; font-size: 0.9rem; }
+            .tab-content { padding: 8px; flex: 1; overflow-y: auto; }
+            .section-title { font-size: 1.05rem; margin-bottom: 8px; border-left-width: 3px; padding-left: 6px; }
+            .input-group { flex-wrap: wrap; gap: 4px !important; margin-bottom: 10px !important; }
+            .input-group > input[type="text"] { flex: 1 1 100% !important; order: -1; margin-bottom: 2px !important; font-size: 0.95rem !important; padding: 6px !important; border-width: 2px !important; }
+            .input-group > button.icon-btn { flex: 0 0 36px !important; padding: 0 !important; font-size: 1.2rem !important; border-width: 2px !important; height: 36px; }
+            .input-group > input[type="number"] { flex: 1 1 50px !important; width: auto !important; font-size: 0.95rem !important; padding: 6px !important; border-width: 2px !important; height: 36px; }
+            .input-group > button:not(.icon-btn) { flex: 1 1 auto !important; padding: 0 10px !important; font-size: 0.9rem !important; border-width: 2px !important; height: 36px; }
+            .action-grid { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 15px !important; }
+            .btn { padding: 6px 4px; font-size: 0.9rem; border-width: 2px; border-radius: 8px; box-shadow: 0 3px 0 var(--ui-border); }
+            .btn span { font-size: 1.4rem; margin-bottom: 2px; }
+            .del-action-btn { width: 22px; height: 22px; font-size: 10px; top: -5px; right: -5px; border-width: 2px; }
+            .task-list { grid-template-columns: 1fr; }
+            .task-item { padding: 8px; border-width: 2px; font-size: 0.9rem; }
+            .task-btn { padding: 5px 10px; font-size: 0.85rem; border-width: 2px; }
+            .add-student-box { margin-bottom: 10px; }
+            .add-student-box input { padding: 6px !important; font-size: 0.95rem !important; border-width: 2px !important; }
+            .add-student-box button { padding: 6px 12px !important; font-size: 0.9rem !important; border-width: 2px !important; }
+            .student-list { grid-template-columns: 1fr; gap: 6px; }
+            .student-item { padding: 4px 6px; font-size: 0.85rem; border-width: 2px; }
+            .student-pts { font-size: 0.9rem; margin-right: 2px; }
+            .student-actions button { width: 22px !important; height: 22px !important; font-size: 0.8rem !important; border-width: 2px !important; margin-left: 2px !important; }
+            .student-list.edit-mode .student-actions .student-del-btn { display: flex !important; }
+            .pet-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+            .pet-card { padding: 4px; border-width: 2px; font-size: 0.75rem; }
+            .pet-card div:first-child { font-size: 1.6rem !important; margin-bottom: 2px; }
+            .pet-badge { font-size: 0.9rem; top: -4px; right: -4px; }
+            .sys-btn-group { flex-direction: column; gap: 6px; }
+            .sys-btn { padding: 8px !important; font-size: 0.95rem !important; border-width: 2px !important; width: 100% !important; margin: 0 !important; }
+            .modal { width: 95% !important; padding: 15px; border-width: 4px; }
+            .modal h2 { font-size: 1.4rem; margin-bottom: 10px; }
+            .modal p { font-size: 1rem !important; margin-bottom: 15px !important; }
+            .modal-btn { font-size: 1rem; padding: 10px 20px; border-width: 2px; margin-top: 10px; }
+            #classManagerModal { padding: 15px; }
+            #classManagerModal h2 { margin-bottom: 10px; }
+            #classManagerModal p { display: none; }
+            #classList > div { padding: 8px !important; flex-direction: column; align-items: stretch !important; gap: 5px; }
+            #classList span { font-size: 1rem !important; }
+            #classList .sys-btn { flex: 1; }
+            .emoji-picker { left: 50% !important; transform: translateX(-50%); width: 90vw; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 8px; }
+            .emoji-picker button { font-size: 1.4rem; padding: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <button id="muteBtn" class="mute-btn" onclick="toggleMute()" title="開啟/關閉音效">🔊</button>
+        <div class="left-panel">
+            <!-- 將橘色等級方框移至頂部選單列，獨立出來，絕對不會遮擋寵物 -->
+            <div class="class-header" style="flex-wrap: wrap;">
+                <select id="classSelect" class="class-select" onchange="changeClass()"></select>
+                <div class="level-badge" id="levelDisplay" style="margin: 0; font-size: 1.4rem; padding: 5px 15px; box-shadow: 0 3px 0 #cc8e35;">⭐ Lv. 1</div>
+                <button class="class-manage-btn" onclick="openClassManager()" title="管理任教班級">⚙️</button>
+            </div>
+            
+            <!-- 移除原有的 header 區塊，騰出更多安全空間給寵物舞台 -->
+            <div class="stage" id="stage" style="margin-top: 15px;">
+                <div class="pet-name-tag">
+                    <span id="petNameText">班級寶貝</span>
+                    <button class="edit-name-btn" onclick="openRenameModal()" title="修改名字">✏️</button>
+                </div>
+                <svg class="stage-decor" viewBox="0 0 400 250" preserveAspectRatio="none">
+                    <text x="10%" y="32%" font-family="'Comic Sans MS', cursive, sans-serif" font-weight="bold" font-size="22" fill="rgba(255,255,255,0.6)" transform="rotate(-5 40 80)">1 + 1 = 2</text>
+                    <text x="80%" y="25%" font-family="'Comic Sans MS', cursive, sans-serif" font-weight="bold" font-size="26" fill="rgba(255,255,255,0.6)" transform="rotate(8 320 60)">A B C</text>
+                    <text x="50%" y="38%" font-family="'Comic Sans MS', cursive, sans-serif" font-weight="bold" font-size="28" fill="rgba(255,255,255,0.4)" text-anchor="middle">Welcome!</text>
+                    <g transform="translate(30, 180) scale(0.65)" opacity="0.9">
+                        <rect x="10" y="40" width="8" height="50" fill="#4a3629" rx="2"/><rect x="70" y="40" width="8" height="50" fill="#4a3629" rx="2"/><rect x="90" y="50" width="6" height="40" fill="#5c4332" rx="2"/><rect x="120" y="50" width="6" height="40" fill="#5c4332" rx="2"/><rect x="85" y="45" width="45" height="8" fill="#a67c52" rx="2"/><rect x="120" y="20" width="6" height="30" fill="#5c4332" rx="2"/><rect x="85" y="25" width="40" height="15" fill="#a67c52" rx="4"/><path d="M 0 35 L 90 35 L 85 45 L -5 45 Z" fill="#d6a06f"/><rect x="5" y="45" width="78" height="6" fill="#a67c52" rx="2"/>
+                    </g>
+                    <g transform="translate(280, 190) scale(0.75)" opacity="0.9">
+                        <rect x="10" y="40" width="8" height="50" fill="#4a3629" rx="2"/><rect x="70" y="40" width="8" height="50" fill="#4a3629" rx="2"/><rect x="90" y="50" width="6" height="40" fill="#5c4332" rx="2"/><rect x="120" y="50" width="6" height="40" fill="#5c4332" rx="2"/><rect x="85" y="45" width="45" height="8" fill="#a67c52" rx="2"/><rect x="120" y="20" width="6" height="30" fill="#5c4332" rx="2"/><rect x="85" y="25" width="40" height="15" fill="#a67c52" rx="4"/><path d="M 0 35 L 90 35 L 85 45 L -5 45 Z" fill="#d6a06f"/><rect x="5" y="45" width="78" height="6" fill="#a67c52" rx="2"/>
+                    </g>
+                </svg>
+
+                <div class="pet-container" id="pet" data-pet="1" onclick="triggerAction('poke', '逗弄寵物')">
+                    
+                    <!-- 基礎模型 1：恐龍型 -->
+                    <svg id="pet-dino" class="pet-svg active" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="grad_dino_1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#55efc4" /><stop offset="100%" stop-color="#00b894" /></linearGradient>
+                            <linearGradient id="grad_dino_2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffeaa7" /><stop offset="100%" stop-color="#fdcb6e" /></linearGradient>
+                        </defs>
+                        <ellipse cx="50" cy="92" rx="35" ry="6" fill="rgba(0,0,0,0.15)" class="anime-shadow" />
+                        <g class="anime-breathe">
+                            <g class="morph m-20 anime-flutter" style="transform-origin: 50px 50px;">
+                                <path d="M 50 45 Q 15 20 5 35 Q 15 55 25 45 Q 15 65 50 65 Z" fill="url(#grad_dino_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 50 45 Q 85 20 95 35 Q 85 55 75 45 Q 85 65 50 65 Z" fill="url(#grad_dino_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            </g>
+                            <g class="morph m-1 m-20">
+                                <path d="M 45 20 L 50 5 L 55 20 Z" fill="url(#grad_dino_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 25 35 L 12 25 L 30 25 Z" fill="url(#grad_dino_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 75 35 L 88 25 L 70 25 Z" fill="url(#grad_dino_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            </g>
+                            <g class="morph m-20"><path d="M 35 25 Q 20 10 15 20" stroke="url(#grad_dino_2)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M 65 25 Q 80 10 85 20" stroke="url(#grad_dino_2)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+                            <g class="morph m-9"><circle cx="30" cy="22" r="14" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3"/><circle cx="70" cy="22" r="14" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3"/></g>
+                            <path class="morph m-1 m-20" d="M 50 60 C 85 60, 95 85, 90 90 C 80 95, 60 85, 50 80 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M 35 80 L 30 92 Q 35 95 40 92 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 65 80 L 60 92 Q 65 95 70 92 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M 25 85 C 10 85, 15 25, 50 25 C 85 25, 90 85, 75 85 C 65 90, 35 90, 25 85 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M 35 85 C 25 85, 30 45, 50 45 C 70 45, 75 85, 65 85 C 55 88, 45 88, 35 85 Z" fill="rgba(255,255,255,0.7)" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                            <ellipse cx="35" cy="35" rx="8" ry="4" fill="#fff" opacity="0.4" transform="rotate(-20 35 35)"/>
+                            <path d="M 30 60 Q 15 65 22 72 Q 28 65 30 60 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 70 60 Q 85 65 78 72 Q 72 65 70 60 Z" fill="url(#grad_dino_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                            <g class="mood-normal anime-blink">
+                                <g class="morph m-1 m-20"><circle cx="36" cy="42" r="6" fill="#2f3542"/><circle cx="34.5" cy="40" r="2.5" fill="#fff"/><circle cx="38" cy="44" r="1" fill="#fff"/><circle cx="64" cy="42" r="6" fill="#2f3542"/><circle cx="62.5" cy="40" r="2.5" fill="#fff"/><circle cx="66" cy="44" r="1" fill="#fff"/><ellipse cx="28" cy="46" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/><ellipse cx="72" cy="46" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/><path d="M 46 48 Q 48 52 50 48 Q 52 52 54 48" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+                                <g class="morph m-9"><circle cx="30" cy="22" r="6" fill="#2f3542"/><circle cx="28" cy="20" r="2.5" fill="#fff"/><circle cx="70" cy="22" r="6" fill="#2f3542"/><circle cx="68" cy="20" r="2.5" fill="#fff"/><ellipse cx="25" cy="35" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/><ellipse cx="75" cy="35" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/><path d="M 40 40 Q 50 50 60 40" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+                            </g>
+                            <g class="mood-happy" style="display:none;">
+                                <g class="morph m-1 m-20"><path d="M 32 42 Q 36 37 40 42" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 60 42 Q 64 37 68 42" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="46" rx="5" ry="3" fill="#ff9ff3" opacity="0.9"/><ellipse cx="72" cy="46" rx="5" ry="3" fill="#ff9ff3" opacity="0.9"/><path d="M 45 48 Q 50 58 55 48 Z" fill="#ff7675" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/></g>
+                                <g class="morph m-9"><path d="M 25 22 Q 30 15 35 22" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 65 22 Q 70 15 75 22" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="25" cy="35" rx="5" ry="3" fill="#ff9ff3" opacity="0.9"/><ellipse cx="75" cy="35" rx="5" ry="3" fill="#ff9ff3" opacity="0.9"/><path d="M 40 38 Q 50 55 60 38 Z" fill="#ff7675" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/></g>
+                            </g>
+                            <g class="mood-sad" style="display:none;">
+                                <g class="morph m-1 m-20"><circle cx="36" cy="43" r="5" fill="#2f3542"/><circle cx="64" cy="43" r="5" fill="#2f3542"/><circle cx="36" cy="48" r="2" fill="#74b9ff"/><circle cx="64" cy="48" r="2" fill="#74b9ff"/><path d="M 46 52 Q 50 48 54 52" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+                                <g class="morph m-9"><circle cx="30" cy="22" r="5" fill="#2f3542"/><circle cx="70" cy="22" r="5" fill="#2f3542"/><circle cx="30" cy="28" r="2" fill="#74b9ff"/><circle cx="70" cy="28" r="2" fill="#74b9ff"/><path d="M 45 42 Q 50 38 55 42" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+                            </g>
+                            <!-- 動態配件專屬渲染圖層 -->
+                            <g id="dynamic-acc-dino"></g>
+                        </g>
+                    </svg>
+
+                    <!-- 基礎模型 2：圓潤型 -->
+                    <svg id="pet-cat" class="pet-svg" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="grad_cat_1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#dfe6e9" /></linearGradient>
+                            <linearGradient id="grad_cat_2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fab1a0" /><stop offset="100%" stop-color="#ff7675" /></linearGradient>
+                        </defs>
+                        <ellipse cx="50" cy="92" rx="32" ry="6" fill="rgba(0,0,0,0.15)" class="anime-shadow" />
+                        <g class="anime-float">
+                            <g class="anime-wag" style="transform-origin: 65px 75px;">
+                                <path class="morph m-2 m-10" d="M 65 75 Q 90 90 85 45 Q 80 40 75 45 Q 80 75 65 75" fill="#b2bec3" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path class="morph m-7" d="M 60 70 Q 110 80 90 40 Q 70 70 60 70" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path class="morph m-13 m-15" d="M 65 75 Q 95 85 90 50 Q 85 45 80 50 Q 85 75 65 75" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                <circle class="morph m-5 m-8 m-12 m-14" cx="75" cy="75" r="8" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/>
+                            </g>
+                            <g class="anime-breathe">
+                                <g class="morph m-2 m-10"><path d="M 28 35 L 20 10 L 45 25 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 72 35 L 80 10 L 55 25 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><polygon points="28,30 23,15 40,25" fill="url(#grad_cat_2)" /><polygon points="72,30 77,15 60,25" fill="url(#grad_cat_2)" /></g>
+                                <g class="morph m-7"><path d="M 26 38 L 15 5 L 42 25 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 74 38 L 85 5 L 58 25 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/></g>
+                                <g class="morph m-5"><circle cx="22" cy="22" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/><circle cx="22" cy="22" r="6" fill="url(#grad_cat_1)"/><circle cx="78" cy="22" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/><circle cx="78" cy="22" r="6" fill="url(#grad_cat_1)"/></g>
+                                <g class="morph m-8"><circle cx="25" cy="25" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/><circle cx="75" cy="25" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/></g>
+                                <g class="morph m-15"><circle cx="18" cy="45" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/><circle cx="18" cy="45" r="6" fill="url(#grad_cat_1)"/><circle cx="82" cy="45" r="12" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3"/><circle cx="82" cy="45" r="6" fill="url(#grad_cat_1)"/></g>
+                                <g class="morph m-13 m-14"><circle cx="20" cy="28" r="18" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3"/><circle cx="20" cy="28" r="10" fill="url(#grad_cat_2)"/><circle cx="80" cy="28" r="18" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3"/><circle cx="80" cy="28" r="10" fill="url(#grad_cat_2)"/></g>
+                                <g class="morph m-12"><path d="M 35 25 L 8 30 L 22 45 Z" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 65 25 L 92 30 L 78 45 Z" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/></g>
+                                
+                                <g id="dynamic-acc-cat-back"></g>
+
+                                <path d="M 35 85 C 25 85, 25 65, 50 65 C 75 65, 75 85, 65 85 C 55 88, 45 88, 35 85 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M 40 85 C 35 85, 35 70, 50 70 C 65 70, 65 85, 60 85 C 55 87, 45 87, 40 85 Z" fill="rgba(255,255,255,0.6)" stroke="none"/>
+                                <ellipse cx="38" cy="85" rx="6" ry="4" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="2.5"/><ellipse cx="62" cy="85" rx="6" ry="4" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="2.5"/>
+                                <ellipse cx="50" cy="45" rx="38" ry="30" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3"/>
+                                <ellipse cx="32" cy="28" rx="12" ry="5" fill="#fff" opacity="0.4" transform="rotate(-25 32 28)"/>
+                                <path d="M 28 65 Q 20 72 25 78 Q 30 72 32 65 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 72 65 Q 80 72 75 78 Q 70 72 68 65 Z" fill="url(#grad_cat_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path class="morph m-15" d="M 30 40 Q 50 25 70 40 Q 75 60 50 65 Q 25 60 30 40 Z" fill="rgba(255,255,255,0.7)" />
+                                <path class="morph m-10" d="M 45 25 L 55 25 M 40 30 L 60 30 M 45 35 L 55 35" stroke="#2f3542" stroke-width="2.5" stroke-linecap="round"/>
+                                <g class="morph m-8"><ellipse cx="32" cy="45" rx="12" ry="10" fill="#2f3542" transform="rotate(-20 32 45)"/><circle cx="32" cy="45" r="5.5" fill="#ffffff"/><ellipse cx="68" cy="45" rx="12" ry="10" fill="#2f3542" transform="rotate(20 68 45)"/><circle cx="68" cy="45" r="5.5" fill="#ffffff"/></g>
+                                <g class="morph m-12"><ellipse cx="50" cy="52" rx="12" ry="8" fill="url(#grad_cat_2)" stroke="#2f3542" stroke-width="2.5"/><circle cx="45" cy="52" r="2" fill="#2f3542"/><circle cx="55" cy="52" r="2" fill="#2f3542"/></g>
+                                <ellipse class="morph m-14" cx="50" cy="50" rx="10" ry="14" fill="#2f3542"/>
+                                <g class="morph m-5"><ellipse cx="50" cy="50" rx="16" ry="12" fill="rgba(255,255,255,0.8)" stroke="#2f3542" stroke-width="2"/><ellipse cx="50" cy="44" rx="7" ry="5" fill="#2f3542"/><path d="M 50 49 L 50 53 M 45 55 Q 50 58 55 55" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+                                <g class="mood-normal anime-blink">
+                                    <g class="morph m-2 m-5 m-7 m-10 m-12 m-13 m-14 m-15"><circle cx="34" cy="45" r="6" fill="#2f3542"/><circle cx="32.5" cy="43" r="2.5" fill="#fff"/><circle cx="36" cy="47" r="1" fill="#fff"/><circle cx="66" cy="45" r="6" fill="#2f3542"/><circle cx="64.5" cy="43" r="2.5" fill="#fff"/><circle cx="68" cy="47" r="1" fill="#fff"/></g>
+                                    <ellipse class="morph m-2 m-7 m-8 m-10 m-13 m-14 m-15" cx="25" cy="50" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/><ellipse class="morph m-2 m-7 m-8 m-10 m-13 m-14 m-15" cx="75" cy="50" rx="5" ry="3" fill="#ff9ff3" opacity="0.7"/>
+                                    <path class="morph m-2 m-7 m-8 m-10 m-13 m-14 m-15" d="M 45 52 Q 47.5 56 50 52 Q 52.5 56 55 52" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <g class="mood-happy" style="display:none;">
+                                    <path class="morph m-2 m-5 m-7 m-8 m-10 m-12 m-13 m-14 m-15" d="M 28 45 Q 34 40 40 45" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><path class="morph m-2 m-5 m-7 m-8 m-10 m-12 m-13 m-14 m-15" d="M 60 45 Q 66 40 72 45" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <ellipse cx="25" cy="50" rx="6" ry="4" fill="#ff9ff3" opacity="0.9"/><ellipse cx="75" cy="50" rx="6" ry="4" fill="#ff9ff3" opacity="0.9"/>
+                                    <path class="morph m-2 m-7 m-8 m-10 m-13 m-14 m-15" d="M 45 52 Q 50 62 55 52 Z" fill="#ff7675" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                </g>
+                                <g class="mood-sad" style="display:none;">
+                                    <circle class="morph m-2 m-5 m-7 m-10 m-12 m-13 m-14 m-15" cx="34" cy="46" r="5" fill="#2f3542"/><circle class="morph m-2 m-5 m-7 m-10 m-12 m-13 m-14 m-15" cx="66" cy="46" r="5" fill="#2f3542"/>
+                                    <circle cx="34" cy="51" r="2" fill="#74b9ff"/><circle cx="66" cy="51" r="2" fill="#74b9ff"/>
+                                    <path class="morph m-2 m-7 m-8 m-10 m-13 m-14 m-15" d="M 46 56 Q 50 52 54 56" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <!-- 動態配件專屬渲染圖層 -->
+                                <g id="dynamic-acc-cat"></g>
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- 基礎模型 3：垂耳型 -->
+                    <svg id="pet-dog" class="pet-svg" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="grad_dog_1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffeaa7" /><stop offset="100%" stop-color="#fdcb6e" /></linearGradient>
+                            <linearGradient id="grad_dog_2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fab1a0" /><stop offset="100%" stop-color="#e17055" /></linearGradient>
+                        </defs>
+                        <ellipse cx="50" cy="92" rx="33" ry="6" fill="rgba(0,0,0,0.15)" class="anime-shadow" />
+                        <g class="anime-float">
+                            <g class="anime-wag" style="transform-origin: 65px 75px;">
+                                <path class="morph m-3 m-19" d="M 60 75 Q 90 85 85 55 Q 80 50 75 55 Q 80 80 60 75" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <circle class="morph m-6" cx="78" cy="78" r="9" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3"/>
+                                <g class="morph m-11"><path d="M 65 75 Q 90 85 85 55" stroke="url(#grad_dog_1)" stroke-width="5" fill="none"/><circle cx="85" cy="55" r="6" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="2"/></g>
+                            </g>
+                            <g class="anime-breathe">
+                                <circle class="morph m-11" cx="50" cy="45" r="38" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3"/>
+                                <polygon class="morph m-19" points="46,20 54,20 50,-5" fill="#f1c40f" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M 35 85 C 25 85, 25 65, 50 65 C 75 65, 75 85, 65 85 C 55 88, 45 88, 35 85 Z" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M 40 85 C 35 85, 35 70, 50 70 C 65 70, 65 85, 60 85 C 55 87, 45 87, 40 85 Z" fill="rgba(255,255,255,0.7)" stroke="none"/>
+                                <ellipse cx="38" cy="85" rx="6.5" ry="4.5" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="2.5"/><ellipse cx="62" cy="85" rx="6.5" ry="4.5" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="2.5"/>
+                                <ellipse cx="50" cy="45" rx="36" ry="28" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3"/>
+                                <ellipse cx="32" cy="28" rx="12" ry="5" fill="#fff" opacity="0.4" transform="rotate(-25 32 28)"/>
+                                <g class="morph m-3">
+                                    <g class="anime-flutter" style="transform-origin: 25px 35px;"><ellipse cx="18" cy="45" rx="10" ry="22" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3" transform="rotate(15 18 45)"/></g>
+                                    <g class="anime-flutter" style="transform-origin: 75px 35px; animation-delay: -0.15s;"><ellipse cx="82" cy="45" rx="10" ry="22" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3" transform="rotate(-15 82 45)"/></g>
+                                </g>
+                                <g class="morph m-6">
+                                    <ellipse cx="30" cy="15" rx="8" ry="25" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3" transform="rotate(-10 30 15)"/><ellipse cx="30" cy="15" rx="4" ry="20" fill="url(#grad_dog_2)" transform="rotate(-10 30 15)"/>
+                                    <ellipse cx="70" cy="15" rx="8" ry="25" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3" transform="rotate(10 70 15)"/><ellipse cx="70" cy="15" rx="4" ry="20" fill="url(#grad_dog_2)" transform="rotate(10 70 15)"/>
+                                </g>
+                                <g class="morph m-11 m-19"><circle cx="28" cy="25" r="9" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3"/><circle cx="72" cy="25" r="9" fill="url(#grad_dog_2)" stroke="#2f3542" stroke-width="3"/></g>
+                                <ellipse cx="50" cy="55" rx="16" ry="12" fill="#fff" stroke="#2f3542" stroke-width="2.5"/><ellipse cx="50" cy="50" rx="6" ry="4" fill="#2f3542"/>
+                                <path d="M 28 65 Q 20 72 25 78 Q 30 72 32 65 Z" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 72 65 Q 80 72 75 78 Q 70 72 68 65 Z" fill="url(#grad_dog_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <g class="mood-normal anime-blink">
+                                    <circle cx="34" cy="42" r="5" fill="#2f3542"/><circle cx="33" cy="40.5" r="2" fill="#fff"/><circle cx="66" cy="42" r="5" fill="#2f3542"/><circle cx="65" cy="40.5" r="2" fill="#fff"/>
+                                    <path d="M 45 58 Q 50 62 55 58" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <ellipse cx="26" cy="47" rx="5" ry="3" fill="#ff9ff3" opacity="0.8"/><ellipse cx="74" cy="47" rx="5" ry="3" fill="#ff9ff3" opacity="0.8"/>
+                                </g>
+                                <g class="mood-happy" style="display:none;">
+                                    <path d="M 29 42 Q 34 37 39 42" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 61 42 Q 66 37 71 42" stroke="#2f3542" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <path d="M 44 58 Q 50 68 56 58 Z" fill="#ff7675" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <ellipse cx="26" cy="47" rx="6" ry="4" fill="#ff9ff3" opacity="0.9"/><ellipse cx="74" cy="47" rx="6" ry="4" fill="#ff9ff3" opacity="0.9"/>
+                                </g>
+                                <g class="mood-sad" style="display:none;">
+                                    <circle cx="34" cy="43" r="4.5" fill="#2f3542"/><circle cx="66" cy="43" r="4.5" fill="#2f3542"/><circle cx="34" cy="48" r="2" fill="#74b9ff"/><circle cx="66" cy="48" r="2" fill="#74b9ff"/>
+                                    <path d="M 45 62 Q 50 58 55 62" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <!-- 動態配件專屬渲染圖層 -->
+                                <g id="dynamic-acc-dog"></g>
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- 基礎模型 4：精靈鳥類型 -->
+                    <svg id="pet-elf" class="pet-svg" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="grad_elf_1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#55efc4" /><stop offset="100%" stop-color="#00b894" /></linearGradient>
+                            <linearGradient id="grad_elf_2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffeaa7" /><stop offset="100%" stop-color="#fdcb6e" /></linearGradient>
+                        </defs>
+                        <ellipse cx="50" cy="92" rx="30" ry="6" fill="rgba(0,0,0,0.15)" class="anime-shadow" />
+                        <g class="anime-float" style="animation-duration: 2.8s;">
+                            <g class="anime-flutter" style="transform-origin: 50px 45px;">
+                                <g class="morph m-4"><path d="M 50 45 C 10 10 0 50 20 65 C 10 70 15 85 40 70 Z" fill="rgba(255,255,255,0.85)" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/><path d="M 50 45 C 90 10 100 50 80 65 C 90 70 85 85 60 70 Z" fill="rgba(255,255,255,0.85)" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/></g>
+                                <g class="morph m-16"><path d="M 25 55 Q 5 65 10 80 Z" fill="url(#grad_elf_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 75 55 Q 95 65 90 80 Z" fill="url(#grad_elf_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/></g>
+                                <g class="morph m-17 m-18"><path d="M 20 50 Q 0 60 10 65 Z" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/><path d="M 80 50 Q 100 60 90 65 Z" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/></g>
+                            </g>
+                            <ellipse cx="40" cy="85" rx="6" ry="4" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="2.5"/><ellipse cx="60" cy="85" rx="6" ry="4" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="2.5"/>
+                            <g class="anime-breathe">
+                                <path class="morph m-16 m-17 m-18" d="M 50 20 C 85 20, 90 80, 50 85 C 10 80, 15 20, 50 20 Z" fill="url(#grad_elf_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <path class="morph m-4" d="M 50 35 C 80 35, 85 80, 50 85 C 15 80, 20 35, 50 35 Z" fill="url(#grad_elf_1)" stroke="#2f3542" stroke-width="3" stroke-linejoin="round"/>
+                                <ellipse cx="35" cy="35" rx="10" ry="4" fill="#fff" opacity="0.4" transform="rotate(-20 35 35)"/>
+                                <path class="morph m-16" d="M 50 35 C 70 35, 75 80, 50 80 C 25 80, 30 35, 50 35 Z" fill="#fff" stroke="none"/>
+                                <path class="morph m-17" d="M 50 35 C 65 35, 70 80, 50 80 C 30 80, 35 35, 50 35 Z" fill="rgba(255,255,255,0.6)" stroke="none"/>
+                                <path class="morph m-18" d="M 25 45 C 25 25, 45 25, 50 35 C 55 25, 75 25, 75 45 C 75 70, 50 80, 50 80 C 50 80, 25 70, 25 45 Z" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="2"/>
+                                <g class="morph m-4"><ellipse cx="50" cy="35" rx="22" ry="18" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="3"/><path d="M 50 15 L 45 30 L 50 25 L 55 30 Z" fill="url(#grad_elf_2)" stroke="#2f3542" stroke-width="2"/></g>
+                                <polygon class="morph m-16" points="46,45 54,45 50,52" fill="#ff9f43" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                <polygon class="morph m-17" points="47,45 53,45 50,50" fill="#ff9f43" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                <polygon class="morph m-18" points="48,45 52,45 50,50" fill="#feca57" stroke="#2f3542" stroke-width="2" stroke-linejoin="round"/>
+                                <g class="mood-normal anime-blink">
+                                    <circle cx="36" cy="38" r="5" fill="#2f3542"/><circle cx="35" cy="36.5" r="2" fill="#fff"/><circle cx="64" cy="38" r="5" fill="#2f3542"/><circle cx="63" cy="36.5" r="2" fill="#fff"/>
+                                    <ellipse cx="28" cy="42" rx="4" ry="2.5" fill="#ff9ff3" opacity="0.8"/><ellipse cx="72" cy="42" rx="4" ry="2.5" fill="#ff9ff3" opacity="0.8"/>
+                                    <path class="morph m-4" d="M 46 45 Q 50 48 54 45" stroke="#2f3542" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <g class="mood-happy" style="display:none;">
+                                    <path d="M 32 38 Q 36 34 40 38" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M 60 38 Q 64 34 68 38" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <path class="morph m-4" d="M 46 45 Q 50 52 54 45 Z" fill="#ff7675" stroke="#2f3542" stroke-width="1.5"/>
+                                </g>
+                                <g class="mood-sad" style="display:none;">
+                                    <circle cx="36" cy="40" r="4" fill="#2f3542"/><circle cx="64" cy="40" r="4" fill="#2f3542"/><circle cx="36" cy="45" r="1.5" fill="#74b9ff"/><circle cx="64" cy="45" r="1.5" fill="#74b9ff"/>
+                                    <path class="morph m-4" d="M 46 48 Q 50 45 54 48" stroke="#2f3542" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </g>
+                                <!-- 動態配件專屬渲染圖層 -->
+                                <g id="dynamic-acc-elf"></g>
+                            </g>
+                            <!-- 魔法光點 -->
+                            <g class="anime-spin" style="animation-duration: 6s;">
+                                <circle cx="15" cy="15" r="2.5" fill="#fff" opacity="0.8"/><circle cx="85" cy="85" r="2" fill="#fff" opacity="0.8"/>
+                                <circle cx="85" cy="25" r="3" fill="#fff" opacity="0.8"/><circle cx="15" cy="75" r="2" fill="#fff" opacity="0.8"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 【修改重點】將寵物說話區塊移至舞台下方，做成獨立的對話框，徹底避免被成長後的角色與配件擋住 -->
+            <div style="margin-top: 5px; margin-bottom: 15px; padding: 0 15px; position: relative; z-index: 20; display: flex; justify-content: center;">
+                <div class="daily-quote" style="background: #fff; border: 4px solid var(--ui-border); border-radius: 20px; padding: 10px 20px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 0 rgba(0,0,0,0.15); max-width: 95%;">
+                    <span id="quoteDisplay" style="text-align: left; line-height: 1.4;">「大家今天精神真好！繼續保持喔✨」</span> 
+                    <button class="ai-btn" style="flex-shrink: 0; margin: 0; transform: none;" onclick="generateAiQuote()" title="✨ 讓 AI 寵物說說話">💬</button>
+                </div>
+            </div>
+
+            <!-- 狀態列與進度條區塊 -->
+            <div class="status-board">
+                <div class="status-item"><div class="status-label">😊 心情</div><div class="bar-bg"><div class="bar-fill" id="moodBar" style="background: #ff6b81;"></div></div></div>
+                <div class="status-item"><div class="status-label">🍖 飽食</div><div class="bar-bg"><div class="bar-fill" id="hungerBar" style="background: #feca57;"></div></div></div>
+                <div class="status-item"><div class="status-label">⚡ 活力 <button class="ai-btn" onclick="aiEnergyBoost()" title="✨ AI 活力充能">✨</button></div><div class="bar-bg"><div class="bar-fill" id="energyBar" style="background: #48dbfb;"></div></div></div>
+            </div>
+            <div class="exp-wrap">
+                <strong style="font-size: 1.2rem; display:block; margin-bottom: 5px;">🎯 成長進度 (滿100分升級)</strong>
+                <div class="exp-bar-bg"><div class="exp-bar-fill" id="expBar" style="width: 0%;"></div><div class="exp-text" id="expText">0 / 100</div></div>
+                <div style="margin-top: 15px; font-size: 0.95rem; color: var(--ui-border); opacity: 0.75; font-weight: bold; text-align: center;">程式設計：鄭念慈老師 (覃詩老師修正版)</div>
+            </div>
+        </div>
+
+        <!-- 右側：中控台 -->
+        <div class="right-panel">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('actionTab')">🎮 班級動態</div>
+                <div class="tab" onclick="switchTab('taskTab')">📝 每日任務</div>
+                <div class="tab" onclick="switchTab('studentTab')">🏆 學生榜單</div>
+                <div class="tab" onclick="switchTab('rankTab')">📊 積分排行</div>
+                <div class="tab" onclick="switchTab('settingTab')">🏆 寵物圖鑑</div>
+                <div class="tab" onclick="switchTab('dataTab')">💾 資料管理</div>
+            </div>
+
+            <!-- Tab 1: 班級動態 -->
+            <div id="actionTab" class="tab-content active">
+                <h3 class="section-title"><span>🌟 正向行為 (寵物開心長大)</span><button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 8px; width: auto; margin: 0; box-shadow: 0 2px 0 var(--ui-border);" onclick="toggleEditMode('pos')">✏️ 編輯</button></h3>
+                <div class="input-group" style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    <button id="posIconBtn" class="icon-btn" onclick="openEmojiPicker(event, 'posIconBtn')">✨</button>
+                    <input type="text" id="posText" placeholder="新增正向行為..." style="flex: 1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold;">
+                    <input type="number" id="posPts" value="5" min="1" max="50" style="width: 65px; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold; text-align: center;" title="分數">
+                    <button class="btn-green" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addAction('pos')">新增</button>
+                </div>
+                <div class="action-grid" id="positiveGrid" style="margin-bottom: 20px;"></div>
+                
+                <h3 class="section-title" style="border-left-color: var(--danger); margin-top: 25px;"><span>⚠️ 需要加油 (寵物會難過喔)</span><button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 8px; width: auto; margin: 0; box-shadow: 0 2px 0 var(--ui-border);" onclick="toggleEditMode('neg')">✏️ 編輯</button></h3>
+                <div class="input-group" style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    <button id="negIconBtn" class="icon-btn" onclick="openEmojiPicker(event, 'negIconBtn')">⚠️</button>
+                    <input type="text" id="negText" placeholder="新增需要加油事項..." style="flex: 1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold;">
+                    <input type="number" id="negPts" value="2" min="1" max="50" style="width: 65px; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold; text-align: center;" title="扣分(不需填負號)">
+                    <button class="btn-red" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addAction('neg')">新增</button>
+                </div>
+                <div class="action-grid" id="negativeGrid"></div>
+            </div>
+
+            <!-- Tab 2: 每日任務 -->
+            <div id="taskTab" class="tab-content">
+                <h3 class="section-title"><span>✅ 今日班級任務</span><button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 8px; width: auto; margin: 0; box-shadow: 0 2px 0 var(--ui-border);" onclick="toggleEditMode('task')">✏️ 編輯</button></h3>
+                <div class="input-group" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button id="taskIconBtn" class="icon-btn" onclick="openEmojiPicker(event, 'taskIconBtn')">📌</button>
+                    <input type="text" id="newTaskName" placeholder="輸入新任務名稱..." style="flex: 2; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; font-size: 1rem; background: #e6d4b8; color: var(--ui-border); font-weight: bold;">
+                    <button class="sys-btn" style="background: linear-gradient(45deg, #a29bfe, #fd79a8); color:white; border: 3px solid var(--ui-border); border-radius:10px; padding:0 10px; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border); margin:0; flex:none;" onclick="generateAiTask()" title="✨ 讓 AI 幫你想任務">✨ AI 靈感</button>
+                    <input type="number" id="newTaskPts" value="5" min="1" max="50" style="width: 70px; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; font-size: 1rem; background: #e6d4b8; color: var(--ui-border); font-weight: bold;" title="分數">
+                    <button class="btn-green" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addTask()">新增</button>
+                </div>
+                <div class="task-list" id="taskList"></div>
+                <br>
+                <h3 class="section-title">🎁 目前進度解鎖</h3>
+                <div style="background: #fff0f2; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; color: var(--ui-border); font-weight: bold; font-size: 1rem; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-1"></span> <span id="unlock-1"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-2"></span> <span id="unlock-2"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-3"></span> <span id="unlock-3"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-4"></span> <span id="unlock-4"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-5"></span> <span id="unlock-5"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-6"></span> <span id="unlock-6"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-7"></span> <span id="unlock-7"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-8"></span> <span id="unlock-8"></span></div>
+                    <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed #f5cdcd; padding-bottom: 4px;"><span id="unlock-text-9"></span> <span id="unlock-9"></span></div>
+                    <div style="display:flex; justify-content:space-between;"><span id="unlock-text-10"></span> <span id="unlock-10"></span></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: 學生榜單與小組 -->
+            <div id="studentTab" class="tab-content">
+                <h3 class="section-title"><span>👥 小組加分與管理</span><button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 8px; width: auto; margin: 0; box-shadow: 0 2px 0 var(--ui-border);" onclick="toggleEditMode('grp')">✏️ 編輯</button></h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; background: #fff0f2; padding: 10px 15px; border-radius: 12px; border: 3px dashed var(--primary); flex-wrap: wrap; gap: 8px;">
+                    <span style="font-weight:bold; color: var(--primary); font-size: 1.05rem;">🎯 設定點數，點擊小組同步套用：</span>
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <button class="sys-btn" style="width: 36px; height: 36px; padding: 0; display:flex; justify-content:center; align-items:center; font-size:1.2rem; background: var(--danger); color: white; margin:0;" onclick="adjustGroupPts(-1)">-</button>
+                        <input type="number" id="groupPtsInput" value="5" onchange="renderGroups()" style="width: 60px; height: 36px; border: 3px solid var(--ui-border); border-radius: 8px; background: white; color: var(--ui-border); font-weight: bold; text-align: center; font-size: 1.1rem; margin:0; padding:0;">
+                        <button class="sys-btn" style="width: 36px; height: 36px; padding: 0; display:flex; justify-content:center; align-items:center; font-size:1.2rem; background: var(--success); color: white; margin:0;" onclick="adjustGroupPts(1)">+</button>
+                    </div>
+                </div>
+                <div class="input-group" style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    <input type="text" id="newGroupName" placeholder="輸入新組別名稱..." style="flex: 1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold;">
+                    <button class="btn-green" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addGroup()">新增組別</button>
+                </div>
+                <div class="action-grid" id="groupGrid" style="margin-bottom: 25px;"></div>
+
+                <h3 class="section-title" style="flex-wrap: wrap; gap: 5px;">
+                    <span>🧑‍🎓 學生個人貢獻</span>
+                    <div style="display:flex; gap:5px; flex-wrap: nowrap; justify-content: flex-end; overflow-x: auto;">
+                        <button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px !important; border-radius: 8px; width: auto !important; flex: 1; margin: 0; box-shadow: 0 2px 0 var(--ui-border); background: var(--success); color: white; border-color: var(--ui-border); white-space: nowrap;" onclick="openClassScoreModal('add')">🌟 全班加分</button>
+                        <button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px !important; border-radius: 8px; width: auto !important; flex: 1; margin: 0; box-shadow: 0 2px 0 var(--ui-border); background: var(--danger); color: white; border-color: var(--ui-border); white-space: nowrap;" onclick="openClassScoreModal('sub')">⚠️ 全班扣分</button>
+                        <button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px !important; border-radius: 8px; width: auto !important; flex: 1; margin: 0; box-shadow: 0 2px 0 var(--ui-border); white-space: nowrap;" onclick="toggleEditMode('stu')">✏️ 編輯</button>
+                    </div>
+                </h3>
+                <div class="add-student-box">
+                    <input type="text" id="newStudentName" placeholder="輸入學生姓名或座號...">
+                    <button class="btn-green" style="border:none; border-radius:10px; padding:0 15px; cursor:pointer;" onclick="addStudent()">新增</button>
+                </div>
+                <div class="student-list" id="studentList"></div>
+
+                <h3 class="section-title" style="margin-top: 30px; border-left-color: #ff9f43;"><span>🎁 兌換禮物庫管理</span><button class="sys-btn" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 8px; width: auto; margin: 0; box-shadow: 0 2px 0 var(--ui-border);" onclick="toggleEditMode('gift')">✏️ 編輯</button></h3>
+                <div class="input-group" style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    <button id="giftIconBtn" class="icon-btn" onclick="openEmojiPicker(event, 'giftIconBtn')">🎫</button>
+                    <input type="text" id="newGiftName" placeholder="新增可兌換的禮物名稱..." style="flex: 1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold;">
+                    <input type="number" id="newGiftPts" value="10" min="1" style="width: 65px; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; background: #e6d4b8; color: var(--ui-border); font-weight: bold; text-align: center;" title="兌換所需點數">
+                    <button class="btn-yellow" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addGift()">新增</button>
+                </div>
+                <div class="action-grid" id="giftGrid"></div>
+            </div>
+
+            <!-- Tab 4: 積分排行 -->
+            <div id="rankTab" class="tab-content">
+                <h3 class="section-title" style="color: #f39c12;">🏆 小組榮譽榜</h3>
+                <p style="font-weight:bold; color:#777; margin-top:-10px;">系統將自動加總該組別所有學生的點數！</p>
+                <div id="groupRankList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px;"></div>
+                <h3 class="section-title" style="color: #2980b9;">🏅 個人積分榜</h3>
+                <div id="studentRankList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+            <!-- Tab 5: 寵物圖鑑 -->
+            <div id="settingTab" class="tab-content">
+                <h3 class="section-title" style="color:var(--primary); font-size: 1.5rem;">🏆 班級寵物圖鑑</h3>
+                <p style="font-weight:bold; color:#777; margin-top:-10px;">將寵物養到 Lv.10 即可獲得徽章並解鎖下一隻喔！</p>
+                <div class="pet-grid" id="pokedexGrid"></div>
+            </div>
+
+            <!-- Tab 6: 資料管理 -->
+            <div id="dataTab" class="tab-content">
+                <h3 class="section-title" style="margin-top:0;">💾 資料管理 (防遺失)</h3>
+                <div class="sys-btn-group" style="flex-wrap: wrap;">
+                    <button class="sys-btn" style="background:#0984e3; color:#fff;" onclick="saveToCloud()" title="將進度備份到雲端資料庫">☁️ 雲端備份</button>
+                    <button class="sys-btn" style="background:#00b894; color:#fff;" onclick="loadFromCloud()" title="從雲端下載最新進度">☁️ 雲端讀取</button>
+                    <button class="sys-btn" style="background:#74b9ff; color:#fff;" onclick="exportData()" title="下載所有班級進度檔案">📥 匯出單機檔</button>
+                    <label class="sys-btn" style="background:#55efc4; color:#2d3436; cursor:pointer;" title="上傳備份檔案">📤 匯入單機檔<input type="file" id="importFile" style="display:none;" accept=".json" onchange="importData(event)"></label>
+                    <button class="sys-btn" style="background:#ff7675; color:#fff;" onclick="resetData()" title="清空目前班級分數">⚠️ 重置此班</button>
+                </div>
+                <h3 class="section-title" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+                    <span>📜 最近歷史紀錄</span>
+                    <button class="sys-btn" style="background: linear-gradient(45deg, #a29bfe, #fd79a8); color:#fff; font-size:0.9rem; padding:6px 12px; width:auto; flex:none; box-shadow: 0 3px 0 var(--ui-border); margin:0;" onclick="generateAiDiary()">✨ 讓寵物寫日記</button>
+                </h3>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 所有 Modal -->
+    <div class="modal-overlay" id="msgModal"><div class="modal"><h2 id="msgTitle">提示</h2><div id="msgIcon" style="display:none; margin: 20px 0;"></div><p id="msgDesc" style="font-size: 1.3rem; line-height:1.5;">內容</p><button class="modal-btn" onclick="closeModal('msgModal')">我知道了！</button></div></div>
+    <div class="modal-overlay" id="renameModal"><div class="modal"><h2 style="color: var(--warning); text-shadow: 2px 2px 0 var(--ui-border);">✏️ 為寵物取個名字！</h2><p style="font-size: 1.2rem; font-weight: bold; margin-bottom: 10px;">大家想幫這隻小寶貝取什麼名字呢？</p><input type="text" id="renameInput" placeholder="輸入寵物名稱..." style="width: 80%; padding: 15px; border: 4px solid var(--ui-border); border-radius: 12px; font-size: 1.3rem; font-weight: bold; margin: 15px 0; text-align: center; font-family: inherit;"><div style="display: flex; gap: 15px; justify-content: center; margin-top: 10px;"><button class="modal-btn" style="background: var(--danger);" onclick="closeModal('renameModal')">取消</button><button class="modal-btn" onclick="savePetName()">確定</button></div></div></div>
+    <div class="modal-overlay" id="resetModal"><div class="modal"><h2 style="color: var(--danger); text-shadow: 2px 2px 0 var(--ui-border);">⚠️ 警告</h2><p style="font-size: 1.2rem; font-weight: bold; margin-bottom: 10px;">確定要重置這個班級的進度嗎？</p><p style="font-size: 1rem; color: #555; margin-bottom: 20px;">這將會把等級、分數、歷史紀錄與學生名單全部還原為初始狀態，<br><strong style="color:var(--danger)">無法復原喔！</strong></p><div style="display: flex; gap: 15px; justify-content: center; margin-top: 10px;"><button class="modal-btn" style="background: #a4b0be;" onclick="closeModal('resetModal')">取消</button><button class="modal-btn" style="background: var(--danger);" onclick="confirmResetData()">確定重置</button></div></div></div>
+    <div class="modal-overlay" id="classManagerModal"><div class="modal" style="width: 600px; max-height: 90vh;"><h2 style="color: var(--primary); text-shadow: 2px 2px 0 var(--ui-border);">🏫 班級管理</h2><p style="font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">科任老師的好幫手！為每個班級建立專屬的寵物與紀錄。</p><div style="display:flex; gap: 10px; margin-bottom: 20px;"><input type="text" id="newClassName" placeholder="輸入新班級名稱..." style="flex:1; padding: 10px; border: 3px solid var(--ui-border); border-radius: 10px; font-size: 1rem; background: #e6d4b8; color: var(--ui-border); font-weight: bold;"><button class="btn-green" style="border: 3px solid var(--ui-border); border-radius:10px; padding:0 15px; cursor:pointer; font-weight:bold; box-shadow: 0 3px 0 var(--ui-border);" onclick="addNewClass()">新增班級</button></div><div id="classList" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; text-align: left;"></div><button class="modal-btn" style="margin-top: 20px; background: #a4b0be;" onclick="closeModal('classManagerModal')">完成</button></div></div>
+    <div class="modal-overlay" id="confirmDeleteClassModal" style="z-index: 101;"><div class="modal"><h2 style="color: var(--danger); text-shadow: 2px 2px 0 var(--ui-border);">⚠️ 刪除班級</h2><p style="font-size: 1.2rem; font-weight: bold; margin-bottom: 10px;">確定要刪除 <span id="deleteClassNameDisplay" style="color:var(--danger);"></span> 嗎？</p><p style="font-size: 1rem; color: #555; margin-bottom: 20px;">這個班級所有的寵物、分數與紀錄都會被清空，<strong style="color:var(--danger)">無法復原喔！</strong></p><div style="display: flex; gap: 15px; justify-content: center; margin-top: 10px;"><button class="modal-btn" style="background: #a4b0be;" onclick="closeModal('confirmDeleteClassModal')">取消</button><button class="modal-btn" style="background: var(--danger);" onclick="executeDeleteClass()">確定刪除</button></div></div></div>
+    <div class="modal-overlay" id="redeemModal"><div class="modal" style="max-width: 500px;"><h2 style="color: var(--warning); text-shadow: 2px 2px 0 var(--ui-border);">🎁 兌換禮物</h2><p id="redeemStudentInfo" style="font-size: 1.2rem; font-weight: bold; margin-bottom: 15px;"></p><div id="redeemGiftList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 300px; overflow-y: auto; padding: 5px;"></div><button class="modal-btn" style="background: #a4b0be; margin-top: 20px;" onclick="closeModal('redeemModal')">取消</button></div></div>
+    <div class="modal-overlay" id="studentScoreModal" style="z-index: 102;"><div class="modal" style="max-width: 400px;"><h2 id="studentScoreTitle" style="text-shadow: 2px 2px 0 var(--ui-border);">加分/扣分</h2><p id="studentScoreDesc" style="font-size: 1.1rem; font-weight: bold; margin-bottom: 10px;">請輸入要調整的分數：</p><input type="number" id="studentScoreInput" value="1" min="1" max="100" onkeydown="if(event.key==='Enter') confirmStudentScore()" style="width: 60%; padding: 15px; border: 4px solid var(--ui-border); border-radius: 12px; font-size: 1.8rem; font-weight: bold; margin: 10px 0; text-align: center; font-family: inherit; color: var(--ui-border);"><div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;"><button class="modal-btn" style="background: #a4b0be;" onclick="closeModal('studentScoreModal')">取消</button><button class="modal-btn" id="studentScoreConfirmBtn" onclick="confirmStudentScore()">確定</button></div></div></div>
+    <div class="modal-overlay" id="classScoreModal" style="z-index: 102;"><div class="modal" style="max-width: 400px;"><h2 id="classScoreTitle" style="text-shadow: 2px 2px 0 var(--ui-border);">全班加分/扣分</h2><p id="classScoreDesc" style="font-size: 1.1rem; font-weight: bold; margin-bottom: 10px;">請輸入全班每人要調整的分數：</p><input type="number" id="classScoreInput" value="1" min="1" max="100" onkeydown="if(event.key==='Enter') confirmClassScore()" style="width: 60%; padding: 15px; border: 4px solid var(--ui-border); border-radius: 12px; font-size: 1.8rem; font-weight: bold; margin: 10px 0; text-align: center; font-family: inherit; color: var(--ui-border);"><div style="display: flex; gap: 15px; justify-content: center; margin-top: 15px;"><button class="modal-btn" style="background: #a4b0be;" onclick="closeModal('classScoreModal')">取消</button><button class="modal-btn" id="classScoreConfirmBtn" onclick="confirmClassScore()">確定</button></div></div></div>
+
+    <script>
+        let audioCtx; let isMuted = localStorage.getItem('classPetMuted') === 'true';
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        function toggleMute() { isMuted = !isMuted; localStorage.setItem('classPetMuted', isMuted); document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊'; }
+        function playTone(freq, type, duration) { if (!audioCtx || isMuted) return; const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.setValueAtTime(1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration); osc.stop(audioCtx.currentTime + duration); }
+        function playClick() { initAudio(); playTone(600, 'sine', 0.1); setTimeout(() => playTone(800, 'sine', 0.15), 50); }
+        function playBad() { initAudio(); playTone(300, 'triangle', 0.3); setTimeout(() => playTone(250, 'triangle', 0.4), 150); }
+        function playLevelUp() { initAudio(); [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'square', 0.2), i * 150)); }
+
+        const PET_DEX = [
+            { id: 1, base: 'dino', name: '小恐龍', icon: '🦖', c1: '#55efc4', c2: '#00b894', e1: '#ffeaa7', e2: '#fdcb6e' },
+            { id: 2, base: 'cat', name: '小貓咪', icon: '🐱', c1: '#ffffff', c2: '#dfe6e9', e1: '#fab1a0', e2: '#ff7675' },
+            { id: 3, base: 'dog', name: '小柴犬', icon: '🐶', c1: '#ffeaa7', c2: '#fdcb6e', e1: '#fab1a0', e2: '#e17055' },
+            { id: 4, base: 'elf', name: '小精靈', icon: '🧚', c1: '#ff9a9e', c2: '#fecfef', e1: '#a29bfe', e2: '#6c5ce7' },
+            { id: 5, base: 'cat', name: '棕熊', icon: '🐻', c1: '#a0522d', c2: '#8b4513', e1: '#feca57', e2: '#ff9f43' },
+            { id: 6, base: 'dog', name: '小白兔', icon: '🐰', c1: '#ffffff', c2: '#f5f6fa', e1: '#ffcccc', e2: '#ffb8b8' },
+            { id: 7, base: 'cat', name: '小狐狸', icon: '🦊', c1: '#ff9f43', c2: '#ee5253', e1: '#222f3e', e2: '#222f3e' },
+            { id: 8, base: 'cat', name: '大貓熊', icon: '🐼', c1: '#ffffff', c2: '#f1f2f6', e1: '#2d3436', e2: '#2d3436' },
+            { id: 9, base: 'dino', name: '小青蛙', icon: '🐸', c1: '#7bed9f', c2: '#2ed573', e1: '#ffeb3b', e2: '#f1c40f' },
+            { id: 10, base: 'cat', name: '小老虎', icon: '🐯', c1: '#ffb142', c2: '#cc8e35', e1: '#ffffff', e2: '#f1f2f6' },
+            { id: 11, base: 'dog', name: '小獅子', icon: '🦁', c1: '#feca57', c2: '#ff9f43', e1: '#ff6b6b', e2: '#ee5253' },
+            { id: 12, base: 'cat', name: '小粉豬', icon: '🐷', c1: '#ffcccc', c2: '#ffb8b8', e1: '#ff9ff3', e2: '#f368e0' },
+            { id: 13, base: 'cat', name: '小老鼠', icon: '🐭', c1: '#a4b0be', c2: '#747d8c', e1: '#ffcccc', e2: '#ffb8b8' },
+            { id: 14, base: 'cat', name: '無尾熊', icon: '🐨', c1: '#747d8c', c2: '#57606f', e1: '#ffffff', e2: '#dfe6e9' },
+            { id: 15, base: 'cat', name: '小猴子', icon: '🐵', c1: '#cd6133', c2: '#84817a', e1: '#ffda79', e2: '#ccae62' },
+            { id: 16, base: 'elf', name: '小企鵝', icon: '🐧', c1: '#2f3542', c2: '#57606f', e1: '#ffffff', e2: '#f1f2f6' },
+            { id: 17, base: 'elf', name: '黃色小雞', icon: '🐥', c1: '#fff200', c2: '#eccc68', e1: '#ffb8b8', e2: '#ff9ff3' },
+            { id: 18, base: 'elf', name: '貓頭鷹', icon: '🦉', c1: '#8b4513', c2: '#a0522d', e1: '#feca57', e2: '#ff9f43' },
+            { id: 19, base: 'dog', name: '獨角獸', icon: '🦄', c1: '#f1f2f6', c2: '#ffffff', e1: '#a29bfe', e2: '#6c5ce7' },
+            { id: 20, base: 'dino', name: '噴火龍', icon: '🐉', c1: '#ff4757', c2: '#ff6b81', e1: '#feca57', e2: '#ff9f43' }
+        ];
+
+        const petAccessories = {
+            1: { name: "小恐龍", theme: "遠古冒險", levels: { 1: "小骨頭項鍊", 2: "火山帽", 3: "熔岩氣球", 4: "熔岩裝甲", 5: "恐龍獎盃", 6: "火焰星光", 7: "岩石護目鏡", 8: "火焰雙刃", 9: "龍王皇冠", 10: "遠古龍王徽章" }, icons: {2:"🌋", 3:"☄️", 4:"🛡️", 5:"🏆", 6:"🔥", 7:"🥽", 8:"⚔️", 9:"👑", 10:"🏅"} },
+            2: { name: "小貓咪", theme: "魔法學院", levels: { 1: "毛線球", 2: "魔法帽", 3: "月亮氣球", 4: "星夜斗篷", 5: "可愛蝴蝶結", 6: "月光特效", 7: "魔法眼鏡", 8: "好吃小魚", 9: "星星法杖", 10: "夢幻貓王徽章" }, icons: {2:"🎩", 3:"🌙", 4:"🧥", 5:"🎀", 6:"✨", 7:"👓", 8:"🐟", 9:"🪄", 10:"🏅"} },
+            3: { name: "小柴犬", theme: "武士道", levels: { 1: "小木刀", 2: "武士頭巾", 3: "糰子氣球", 4: "武士袍", 5: "將軍領巾", 6: "火焰刀光", 7: "武士墨鏡", 8: "黃金護甲", 9: "柴犬將軍旗", 10: "武神柴犬徽章" }, icons: {2:"🥷", 3:"🍡", 4:"👘", 5:"🧣", 6:"🔥", 7:"🕶️", 8:"🛡️", 9:"🎌", 10:"🏅"} },
+            4: { name: "小精靈", theme: "森林魔法", levels: { 1: "花朵項鍊", 2: "花瓣帽", 3: "發光精靈球", 4: "漂亮花洋裝", 5: "葉子領結", 6: "星塵特效", 7: "透明眼鏡", 8: "精靈守護神", 9: "魔法花海", 10: "森林守護徽章" }, icons: {2:"🌸", 3:"🔮", 4:"👗", 5:"🍃", 6:"✨", 7:"👓", 8:"🦋", 9:"🌺", 10:"🏅"} },
+            5: { name: "棕熊", theme: "野外探險", levels: { 1: "蜂蜜罐", 2: "探險帽", 3: "熊掌氣球", 4: "露營斗篷", 5: "探險鞋", 6: "森林光點", 7: "探險墨鏡", 8: "蜜蜂好友", 9: "秘密森林", 10: "大地守護徽章" }, icons: {2:"🤠", 3:"🐾", 4:"🧥", 5:"🥾", 6:"🌲", 7:"🕶️", 8:"🐝", 9:"🌲", 10:"🏅"} },
+            6: { name: "小白兔", theme: "甜點王國", levels: { 1: "胡蘿蔔", 2: "草莓帽", 3: "糖果氣球", 4: "粉紅洋裝", 5: "彩虹徽章", 6: "糖霜特效", 7: "愛心眼鏡", 8: "閃亮尾巴", 9: "胡蘿蔔魔杖", 10: "幸運兔徽章" }, icons: {2:"🍓", 3:"🍬", 4:"👗", 5:"🌈", 6:"❄️", 7:"💖", 8:"✨", 9:"🥕", 10:"🏅"} },
+            7: { name: "小狐狸", theme: "妖狐傳說", levels: { 1: "小狐火", 2: "妖狐帽子", 3: "靈火氣球", 4: "神社和服", 5: "閃亮狐尾", 6: "紫焰特效", 7: "妖狐墨鏡", 8: "妖狐符咒", 9: "妖狐面具", 10: "幻影狐王徽章" }, icons: {2:"🦊", 3:"🔥", 4:"👘", 5:"✨", 6:"🔥", 7:"🕶️", 8:"🪧", 9:"🎭", 10:"🏅"} },
+            8: { name: "大貓熊", theme: "功夫武俠", levels: { 1: "竹子", 2: "功夫頭帶", 3: "熊貓燈籠", 4: "武術服", 5: "太極領巾", 6: "功夫氣流", 7: "墨鏡", 8: "竹葉披風", 9: "武僧法杖", 10: "和平大師徽章" }, icons: {2:"🥋", 3:"🏮", 4:"🥋", 5:"☯️", 6:"💨", 7:"🕶️", 8:"🍃", 9:"🦯", 10:"🏅"} },
+            9: { name: "小青蛙", theme: "雨林祭司", levels: { 1: "小蓮葉", 2: "雨滴帽", 3: "水泡氣球", 4: "絕妙歌喉", 5: "帥氣領結", 6: "水珠特效", 7: "透明護目鏡", 8: "荷葉池塘", 9: "水晶皇冠", 10: "池塘守護徽章" }, icons: {2:"💧", 3:"🫧", 4:"🎵", 5:"🎀", 6:"💦", 7:"🥽", 8:"🍃", 9:"👑", 10:"🏅"} },
+            10: { name: "小老虎", theme: "雷電戰士", levels: { 1: "小虎牙", 2: "雷電頭帶", 3: "閃電氣球", 4: "虎紋戰衣", 5: "雷電領結", 6: "電流特效", 7: "雷霆墨鏡", 8: "戰虎朋友", 9: "戰士肩甲", 10: "雷霆虎王徽章" }, icons: {2:"⚡", 3:"🌩️", 4:"👕", 5:"⚡", 6:"⚡", 7:"🕶️", 8:"🐅", 9:"🛡️", 10:"🏅"} },
+            11: { name: "小獅子", theme: "王者國度", levels: { 1: "小皇冠", 2: "黃金皇冠", 3: "火紅氣球", 4: "超速跑鞋", 5: "皇家領結", 6: "金光特效", 7: "王者墨鏡", 8: "黃金鬃毛", 9: "獅王權杖", 10: "榮耀獅王徽章" }, icons: {2:"👑", 3:"🎈", 4:"👟", 5:"🎀", 6:"✨", 7:"👓", 8:"🦁", 9:"🦯", 10:"🏅"} },
+            12: { name: "小粉豬", theme: "糖果世界", levels: { 1: "棒棒糖", 2: "甜甜圈帽", 3: "棉花糖氣球", 4: "草莓洋裝", 5: "奶油領結", 6: "糖果特效", 7: "圓型墨鏡", 8: "甜點蛋糕", 9: "甜蜜糖果", 10: "幸福甜心徽章" }, icons: {2:"🍩", 3:"☁️", 4:"👗", 5:"🎀", 6:"🍬", 7:"👓", 8:"🍰", 9:"🍬", 10:"🏅"} },
+            13: { name: "小老鼠", theme: "發明科技", levels: { 1: "小起司", 2: "工程帽", 3: "齒輪氣球", 4: "科技背心", 5: "電路領結", 6: "電光特效", 7: "發明護目鏡", 8: "香濃起司", 9: "機械手套", 10: "智慧發明徽章" }, icons: {2:"👷", 3:"⚙️", 4:"🦺", 5:"🔌", 6:"⚡", 7:"🥽", 8:"🧀", 9:"🧤", 10:"🏅"} },
+            14: { name: "無尾熊", theme: "夢境星空", levels: { 1: "小枕頭", 2: "無敵睡帽", 3: "雲朵氣球", 4: "晚安睡衣", 5: "月亮領結", 6: "星空特效", 7: "睡眠符號", 8: "美味尤加利", 9: "熊熊抱枕", 10: "夢境守護徽章" }, icons: {2:"😴", 3:"☁️", 4:"👘", 5:"🌙", 6:"🌌", 7:"💤", 8:"🌿", 9:"🧸", 10:"🏅"} },
+            15: { name: "小猴子", theme: "叢林冒險", levels: { 1: "香蕉", 2: "探險帽", 3: "香蕉氣球", 4: "叢林跑鞋", 5: "樹葉領巾", 6: "叢林葉片特效", 7: "探險墨鏡", 8: "探險背包", 9: "冒險地圖", 10: "叢林王者徽章" }, icons: {2:"🤠", 3:"🍌", 4:"👟", 5:"🍃", 6:"🍃", 7:"🕶️", 8:"🎒", 9:"🗺️", 10:"🏅"} },
+            16: { name: "小企鵝", theme: "冰雪王國", levels: { 1: "小雪球", 2: "雪花帽", 3: "冰晶氣球", 4: "極地披風", 5: "冰藍領結", 6: "飄雪特效", 7: "滑雪護目鏡", 8: "好吃鮮魚", 9: "冰雪法杖", 10: "極地勇者徽章" }, icons: {2:"❄️", 3:"🧊", 4:"🧥", 5:"🎀", 6:"🌨️", 7:"🥽", 8:"🐟", 9:"🪄", 10:"🏅"} },
+            17: { name: "黃色小雞", theme: "太陽樂園", levels: { 1: "小太陽", 2: "向日葵帽", 3: "太陽氣球", 4: "閃耀披風", 5: "紫色領結", 6: "閃耀陽光特效", 7: "太陽眼鏡", 8: "太陽光芒", 9: "金蛋法杖", 10: "晨光之星徽章" }, icons: {2:"🌻", 3:"☀️", 4:"🧥", 5:"🎀", 6:"✨", 7:"🕶️", 8:"✨", 9:"🪄", 10:"🏅"} },
+            18: { name: "貓頭鷹", theme: "星空圖書館", levels: { 1: "小書本", 2: "學者帽", 3: "星球氣球", 4: "星空長袍", 5: "智慧領結", 6: "星光特效", 7: "智慧眼鏡", 8: "智慧披風", 9: "魔法書", 10: "知識守護徽章" }, icons: {2:"🎓", 3:"🪐", 4:"🧥", 5:"🎀", 6:"✨", 7:"👓", 8:"🧥", 9:"📖", 10:"🏅"} },
+            19: { name: "獨角獸", theme: "幻想聖域", levels: { 1: "彩虹寶石", 2: "水晶皇冠", 3: "彩虹氣球", 4: "聖光降臨", 5: "星鑽領結", 6: "彩虹粒子特效", 7: "水晶眼鏡", 8: "彩虹鬃毛", 9: "魔法權杖", 10: "幻想聖光徽章" }, icons: {2:"👑", 3:"🌈", 4:"✨", 5:"💎", 6:"✨", 7:"👓", 8:"🦄", 9:"🪄", 10:"🏅"} },
+            20: { name: "噴火龍", theme: "傳說龍族", levels: { 1: "小火球", 2: "英勇頭盔", 3: "烈焰氣球", 4: "灰色盔甲", 5: "火焰領巾", 6: "爆炎特效", 7: "龍焰護目鏡", 8: "蝙蝠朋友", 9: "龍皇戰鎧", 10: "遠古龍王徽章" }, icons: {2:"🪖", 3:"🔥", 4:"🛡️", 5:"🧣", 6:"💥", 7:"🥽", 8:"🦇", 9:"🛡️", 10:"🏅"} }
+        };
+
+        const defaultPositiveActions = [{ id: 'pa1', text: '全班交齊作業', pts: 5, mood: 5, icon: '📖', colorClass: 'btn-green' }, { id: 'pa2', text: '全班互相幫助', pts: 5, mood: 5, icon: '🤝', colorClass: 'btn-green' }, { id: 'pa3', text: '全班上課專心', pts: 3, mood: 5, icon: '👀', colorClass: 'btn-green' }, { id: 'pa4', text: '踴躍舉手發言', pts: 3, mood: 4, icon: '🙋', colorClass: 'btn-green' }, { id: 'pa5', text: '打掃認真乾淨', pts: 3, mood: 4, icon: '🧹', colorClass: 'btn-green' }, { id: 'pa6', text: '排隊迅速安靜', pts: 3, mood: 3, icon: '🚶', colorClass: 'btn-green' }, { id: 'pa7', text: '桌面保持整潔', pts: 2, mood: 3, icon: '✨', colorClass: 'btn-green' }];
+        const defaultNegativeActions = [{ id: 'na1', text: '太吵鬧了', pts: -2, mood: -10, icon: '🤫', colorClass: 'btn-gray' }, { id: 'na2', text: '忘記作業', pts: -3, mood: -15, icon: '📝', colorClass: 'btn-gray' }, { id: 'na3', text: '座位髒亂', pts: -2, mood: -10, icon: '🗑️', colorClass: 'btn-gray' }, { id: 'na4', text: '發生爭吵', pts: -3, mood: -15, icon: '😠', colorClass: 'btn-gray' }];
+        const defaultGifts = [{ id: 'g1', name: '免寫作業一次', pts: 50, icon: '🎫' }, { id: 'g2', name: '挑選小貼紙', pts: 10, icon: '🌟' }, { id: 'g3', name: '跟好朋友坐', pts: 30, icon: '🪑' }];
+
+        function getInitialState() {
+            return {
+                lastDate: new Date().toLocaleDateString('zh-TW'),
+                currentPetId: 1, unlockedMaxId: 1,
+                petStats: { 1: { level: 1, exp: 0, mood: 50, hunger: 50, energy: 100, name: PET_DEX[0].name } },
+                groups: [{ id: 'grp_1', name: '第一組' }, { id: 'grp_2', name: '第二組' }, { id: 'grp_3', name: '第三組' }, { id: 'grp_4', name: '第四組' }, { id: 'grp_5', name: '第五組' }, { id: 'grp_6', name: '第六組' }],
+                students: Array.from({length: 29}, (_, i) => ({ id: i + 1, name: `${i + 1}號`, pts: 0, groupId: null })),
+                positiveActions: JSON.parse(JSON.stringify(defaultPositiveActions)),
+                negativeActions: JSON.parse(JSON.stringify(defaultNegativeActions)),
+                tasks: [{ id: 't1', text: '上課鐘響安靜排隊', done: false, pts: 10, icon: '📌' }, { id: 't2', text: '全班準時交齊作業', done: false, pts: 10, icon: '📌' }, { id: 't3', text: '座位周圍保持乾淨', done: false, pts: 5, icon: '📌' }],
+                gifts: JSON.parse(JSON.stringify(defaultGifts)), history: []
+            };
+        }
+
+        let state = getInitialState();
+        const positiveQuotes = ["「大家今天好棒！✨」", "「我們一起加油吧！💪」", "「有你們真好！💖」", "「心情超好！🌸」"];
+        const sadQuotes = ["「寵物有點難過了...😢」", "「大家要乖乖的喔...」", "「希望大家可以做好...」"];
+        const pokeQuotes = ["「好癢喔！😆」", "「再摸一下嘛～🐾」", "「最喜歡大家了！💖」", "「嘿嘿嘿～」", "「精神百倍！⚡」", "「我們一起加油！✨」"];
+
+        let isPosEditMode = false; let isNegEditMode = false; let isGrpEditMode = false; let isGiftEditMode = false; let isStuEditMode = false; let isTaskEditMode = false;
+        const emojiList = ['📌', '✨', '📖', '🤝', '👀', '🙋', '🧹', '🚶', '🤫', '📝', '🗑️', '😠', '⭐', '❤️', '🍖', '⚡', '🏆', '🎯', '🔥', '🎉', '🍎', '⚽', '🎨', '🎵', '💡', '💬', '💪', '🏃', '🌟', '😊'];
+        let currentEmojiTarget = null; let currentScoreTarget = { id: null, type: 'add' };
+
+        function toggleEditMode(type) {
+            playClick();
+            if(type === 'pos') { isPosEditMode = !isPosEditMode; document.getElementById('positiveGrid').classList.toggle('edit-mode'); }
+            else if(type === 'neg') { isNegEditMode = !isNegEditMode; document.getElementById('negativeGrid').classList.toggle('edit-mode'); }
+            else if(type === 'grp') { isGrpEditMode = !isGrpEditMode; document.getElementById('groupGrid').classList.toggle('edit-mode'); }
+            else if(type === 'gift') { isGiftEditMode = !isGiftEditMode; document.getElementById('giftGrid').classList.toggle('edit-mode'); }
+            else if(type === 'stu') { isStuEditMode = !isStuEditMode; document.getElementById('studentList').classList.toggle('edit-mode'); }
+            else if(type === 'task') { isTaskEditMode = !isTaskEditMode; document.getElementById('taskList').classList.toggle('edit-mode'); }
+        }
+
+        const CONFIG_KEY = 'classPet_AppConfig_v1';
+        let appConfig = { currentClassId: 'class_default', classes: [{ id: 'class_default', name: '我的班級' }] };
+
+        function initApp() {
+            const savedConfig = localStorage.getItem(CONFIG_KEY);
+            if (savedConfig) appConfig = JSON.parse(savedConfig);
+            renderClassSelect(); loadData(); initEmojiPicker();
+        }
+        function saveAppConfig() { localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig)); }
+        function renderClassSelect() {
+            const selectEl = document.getElementById('classSelect'); selectEl.innerHTML = '';
+            appConfig.classes.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.innerText = c.name; selectEl.appendChild(opt); });
+            selectEl.value = appConfig.currentClassId;
+        }
+        function changeClass() { playClick(); saveData(); appConfig.currentClassId = document.getElementById('classSelect').value; saveAppConfig(); loadData(); }
+        function openClassManager() { playClick(); renderClassManagerList(); document.getElementById('classManagerModal').classList.add('active'); }
+        function renderClassManagerList() {
+            const list = document.getElementById('classList'); list.innerHTML = '';
+            appConfig.classes.forEach(c => {
+                const isCurrent = c.id === appConfig.currentClassId;
+                list.innerHTML += `<div id="class-row-${c.id}" style="display: flex; justify-content: space-between; align-items: center; background: #fff0f2; padding: 10px; border-radius: 8px; border: 2px solid var(--ui-border);"><span style="font-weight:bold; font-size:1.1rem; flex:1;">${c.name} ${isCurrent ? '<span style="color:var(--success); font-size:0.9rem;">(目前)</span>' : ''}</span><div style="display:flex; gap: 5px;"><button class="sys-btn" style="padding: 5px 10px; font-size: 0.9rem; margin:0;" onclick="editClassName('${c.id}')">✏️ 重新命名</button>${appConfig.classes.length > 1 ? `<button class="sys-btn" style="padding: 5px 10px; font-size: 0.9rem; margin:0; background: var(--danger); color: white;" onclick="promptDeleteClass('${c.id}', '${c.name}')">🗑️ 刪除</button>` : ''}</div></div>`;
+            });
+        }
+        function addNewClass() {
+            const input = document.getElementById('newClassName'); const name = input.value.trim();
+            if (name) { appConfig.classes.push({ id: 'class_' + Date.now(), name: name }); input.value = ''; saveAppConfig(); renderClassSelect(); renderClassManagerList(); playClick(); }
+        }
+        function editClassName(id) {
+            playClick(); const cls = appConfig.classes.find(c => c.id === id); const row = document.getElementById(`class-row-${id}`);
+            row.innerHTML = `<input type="text" id="rename-input-${id}" value="${cls.name}" style="flex:1; padding: 5px; border-radius: 5px; border: 2px solid var(--ui-border); font-weight:bold; font-family:inherit; font-size:1rem;"><div style="display:flex; gap: 5px;"><button class="sys-btn" style="padding: 5px 10px; font-size: 0.9rem; margin:0; background: var(--success); color: white;" onclick="saveClassRename('${id}')">✅ 儲存</button><button class="sys-btn" style="padding: 5px 10px; font-size: 0.9rem; margin:0;" onclick="renderClassManagerList()">❌ 取消</button></div>`;
+        }
+        function saveClassRename(id) {
+            playClick(); const newName = document.getElementById(`rename-input-${id}`).value.trim();
+            if(newName) { appConfig.classes.find(c => c.id === id).name = newName; saveAppConfig(); renderClassSelect(); }
+            renderClassManagerList();
+        }
+        let classToDelete = null;
+        function promptDeleteClass(id, name) { playClick(); classToDelete = id; document.getElementById('deleteClassNameDisplay').innerText = name; document.getElementById('confirmDeleteClassModal').classList.add('active'); }
+        function executeDeleteClass() {
+            if(!classToDelete) return; appConfig.classes = appConfig.classes.filter(c => c.id !== classToDelete); localStorage.removeItem(`classPetData_${classToDelete}`);
+            if (appConfig.currentClassId === classToDelete) { appConfig.currentClassId = appConfig.classes[0].id; saveAppConfig(); loadData(); } else { saveAppConfig(); renderClassSelect(); }
+            renderClassManagerList(); closeModal('confirmDeleteClassModal'); classToDelete = null;
+        }
+
+        const apiKey = ""; 
+        async function callGemini(prompt, retries = 5) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            let delay = 1000;
+            for (let i = 0; i < retries; i++) {
+                try { const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) }); if (!res.ok) throw new Error(); return await res.json(); } 
+                catch (error) { if (i === retries - 1) throw error; await new Promise(r => setTimeout(r, delay)); delay *= 2; }
+            }
+        }
+
+        async function aiEnergyBoost() {
+            playClick(); showModal("✨ AI 思考中...", "正在為全班準備專屬的 1 分鐘提神小活動，請稍候...");
+            try {
+                const res = await callGemini("你是一個活潑的班級寵物。想一個適合國中/小在座位旁進行的「1分鐘提神小活動」。回傳活動內容與引導語，語氣充滿活力，約50字。繁體中文。");
+                const text = res.candidates?.[0]?.content?.parts?.[0]?.text || "讓我們一起站起來，伸個大大的懶腰，深呼吸三次！";
+                showModal("✨ AI 活力充能活動", "", `<div style="font-size:1.2rem; line-height:1.6; text-align:left; background:#fff0f2; padding:15px; border-radius:12px; border:2px dashed #ff6b81; margin-bottom:15px;">${text.replace(/\n/g, '<br>')}</div><button class="modal-btn" style="background:var(--success)" onclick="completeAiEnergy()">✅ 我們全班做完了！(活力+30)</button>`);
+            } catch (e) { showModal("❌ 發生錯誤", "AI 魔法暫時失效了，請檢查網路連線或稍後再試！"); }
+        }
+        function completeAiEnergy() { closeModal('msgModal'); state.petStats[state.currentPetId].energy = Math.min(100, state.petStats[state.currentPetId].energy + 30); givePoints(5, 5, "✨ 成功完成 AI 活力充能"); updateUI(); petJump(); }
+
+        async function generateAiDiary() {
+            playClick(); if(state.history.length === 0) return showModal("📝 紀錄太空囉", "今天還沒有任何紀錄，去按幾個加分按鈕吧！");
+            showModal("✨ 寵物振筆疾書中...", "寵物正在為全班寫專屬日記，請稍候...");
+            try {
+                const text = (await callGemini(`你是一隻叫「${state.petStats[state.currentPetId]?.name}」的寵物。根據歷史紀錄寫約100字日記，大力讚美學生，有扣分也溫柔鼓勵。結尾打氣。繁體中文。\n\n【紀錄】\n${state.history.map(h => h.time + " " + h.event).join("\n")}`)).candidates?.[0]?.content?.parts?.[0]?.text || "今天大家都很棒！";
+                showModal("📖 寵物的 AI 專屬日記", "", `<div style="font-size:1.1rem; line-height:1.8; text-align:left; background:#fffaf0; padding:20px; border-radius:12px; border:3px solid #feca57; margin-bottom:15px; color:var(--text-dark);">${text.replace(/\n/g, '<br>')}</div>`);
+            } catch (e) { showModal("❌ 發生錯誤", "寵物寫日記寫到睡著了，請稍後再試！"); }
+        }
+
+        async function generateAiQuote() {
+            playClick(); const q = document.getElementById('quoteDisplay'); const o = q.innerText; q.innerText = "「✨ 寵物思考中...」";
+            try { q.innerText = (await callGemini(`你叫「${state.petStats[state.currentPetId].name}」。心情${state.petStats[state.currentPetId].mood}/100，飽食${state.petStats[state.currentPetId].hunger}/100。對全班說句超可愛的問候語，加「」引號，20字內。繁中。`)).candidates[0].content.parts[0].text.trim(); } 
+            catch (e) { q.innerText = o; showModal("❌ 發生錯誤", "連線失敗！"); }
+        }
+
+        async function generateAiTask() {
+            playClick(); const i = document.getElementById('newTaskName'); i.value = "✨ AI 正在想任務...";
+            try { i.value = (await callGemini("想一個教室內1分鐘趣味小任務(如:對老師笑一個)。只回傳名稱，15字內，無引號。繁中。")).candidates[0].content.parts[0].text.trim().replace(/["'「」]/g, ''); } 
+            catch (e) { i.value = ""; showModal("❌ 發生錯誤", "連線失敗！"); }
+        }
+
+        async function generateStudentPraise(name, pts) {
+            playClick(); showModal("✨ 寵物準備卡片中...", `正在為 ${name} 寫專屬鼓勵...`);
+            try {
+                const text = (await callGemini(`你叫「${state.petStats[state.currentPetId].name}」。寫段溫暖鼓勵給${pts}分的學生「${name}」(約30字)。含Emoji。繁中。`)).candidates[0].content.parts[0].text.trim();
+                showModal(`✨ 給 ${name} 的鼓勵`, "", `<div style="font-size:1.2rem; line-height:1.6; text-align:left; background:#fff0f2; padding:15px; border-radius:12px; border:2px dashed #ff6b81; margin-bottom:15px;">${text.replace(/\n/g, '<br>')}</div>`);
+            } catch (e) { showModal("❌ 發生錯誤", "連線失敗！"); }
+        }
+
+        let db = null;
+        let auth = null;
+        
+        async function initFirebase() {
+            if (db && auth && auth.currentUser) return true;
+            try {
+                let config;
+                if (typeof __firebase_config !== 'undefined') {
+                    config = JSON.parse(__firebase_config);
+                } else {
+                    // 已經替換為 Chris 的專屬 Firebase Config
+                    config = {
+                        apiKey: "AIzaSyBO1qnkUJKgtdwSlKRxzpJrG5ZnRtAWUvQ",
+                        authDomain: "classmanagement-cbe0e.firebaseapp.com",
+                        projectId: "classmanagement-cbe0e",
+                        storageBucket: "classmanagement-cbe0e.firebasestorage.app",
+                        messagingSenderId: "577968932476",
+                        appId: "1:577968932476:web:da5f7e1492b2488604ebf9"
+                    };
+                }
+
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+                const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                const { getFirestore } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+                
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                return true;
+            } catch (error) {
+                console.error("Firebase 初始化錯誤:", error);
+                let errorMsg = "無法連接到 Firebase 雲端伺服器，請檢查網路。";
+                if (error.code === 'auth/admin-restricted-operation' || error.code === 'auth/operation-not-allowed') {
+                    errorMsg = "雲端登入功能尚未啟用！\n請回 Firebase 控制台 > Authentication > Sign-in method > 啟用「匿名 (Anonymous)」登入。";
+                } else {
+                    errorMsg += "\n\n詳細錯誤：" + error.message;
+                }
+                showModal("❌ 初始化失敗", errorMsg);
+                return false;
+            }
+        }
+
+        async function saveToCloud() {
+            playClick();
+            const ok = await initFirebase();
+            if (!ok) return;
+            
+            showModal("⏳ 儲存中...", "正在上傳至雲端...");
+            try {
+                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'github_class_pet';
+                const docRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'classData', appConfig.currentClassId);
+                
+                let currentLocalData = localStorage.getItem(`classPetData_${appConfig.currentClassId}`);
+                if (!currentLocalData) currentLocalData = JSON.stringify(state);
+                
+                await setDoc(docRef, { state: currentLocalData, timestamp: new Date().toISOString() });
+                showModal("✅ 雲端儲存成功", "資料已安全備份至雲端！\n只要在同一個瀏覽器開啟，雲端資料隨時為您守護。");
+            } catch (e) {
+                showModal("❌ 儲存失敗", e.message);
+            }
+        }
+
+        async function loadFromCloud() {
+            playClick();
+            const ok = await initFirebase();
+            if (!ok) return;
+
+            showModal("⏳ 讀取中...", "正在從雲端下載資料...");
+            try {
+                const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'github_class_pet';
+                const docRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'classData', appConfig.currentClassId);
+                
+                const snap = await getDoc(docRef);
+                if (snap.exists()) {
+                    const cloudStateStr = snap.data().state;
+                    localStorage.setItem(`classPetData_${appConfig.currentClassId}`, cloudStateStr);
+                    loadData();
+                    playLevelUp();
+                    showModal("✅ 雲端讀取成功", "已成功同步雲端進度！");
+                } else {
+                    showModal("⚠️ 查無資料", "雲端上沒有這個班級的備份紀錄。");
+                }
+            } catch (e) {
+                showModal("❌ 讀取失敗", e.message);
+            }
+        }
+
+        function loadData() {
+            document.getElementById('muteBtn').innerText = isMuted ? '🔇' : '🔊';
+            let saved = localStorage.getItem(`classPetData_${appConfig.currentClassId}`);
+            if (!saved && appConfig.currentClassId === 'class_default') saved = localStorage.getItem('classPetData_Anime_v6_3') || localStorage.getItem('classPetData_Anime_v6_2') || localStorage.getItem('classPetData_Anime_v6');
+            state = getInitialState();
+            if (saved) Object.keys(JSON.parse(saved)).forEach(k => state[k] = JSON.parse(saved)[k]);
+            if(!state.petStats[state.currentPetId]) state.petStats[state.currentPetId] = { level: 1, exp: 0, mood: 50, hunger: 50, energy: 100, name: PET_DEX.find(p => p.id === state.currentPetId).name };
+            if (state.lastDate !== new Date().toLocaleDateString('zh-TW')) { state.tasks.forEach(t => t.done = false); state.lastDate = new Date().toLocaleDateString('zh-TW'); saveData(); }
+            if (!state.gifts) { state.gifts = JSON.parse(JSON.stringify(defaultGifts)); saveData(); }
+            if (!state.groups) { state.groups = [{ id: 'grp_1', name: '第一組' }, { id: 'grp_2', name: '第二組' }, { id: 'grp_3', name: '第三組' }, { id: 'grp_4', name: '第四組' }, { id: 'grp_5', name: '第五組' }, { id: 'grp_6', name: '第六組' }]; saveData(); }
+            state.students.forEach(s => { if (s.groupId === undefined) s.groupId = null; });
+            updateUI(); renderActions(); renderGroups(); renderTasks(); renderStudents(); renderGifts(); renderHistory(); renderPokedex();
+        }
+
+        function saveData() { if (appConfig.currentClassId) localStorage.setItem(`classPetData_${appConfig.currentClassId}`, JSON.stringify(state)); }
+
+        function exportData() {
+            playClick(); const exportObj = { appConfig: appConfig, classData: {} };
+            appConfig.classes.forEach(c => { const d = localStorage.getItem(`classPetData_${c.id}`); if(d) exportObj.classData[c.id] = JSON.parse(d); });
+            const a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,'+ encodeURIComponent(JSON.stringify(exportObj)); a.download = '班級寵物備份_' + new Date().toLocaleDateString('zh-TW').replace(/\//g, '') + '.json'; a.click();
+            showModal("✅ 匯出成功", "進度已備份！");
+        }
+
+        function importData(e) {
+            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+            r.onload = function(evt) {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if(data.appConfig && data.classData) {
+                        appConfig = data.appConfig; saveAppConfig(); Object.keys(data.classData).forEach(id => localStorage.setItem(`classPetData_${id}`, JSON.stringify(data.classData[id])));
+                        renderClassSelect(); loadData(); playLevelUp(); showModal("✅ 匯入成功", "所有班級進度已載入！");
+                    } else if (data.petStats) {
+                        state = Object.assign(getInitialState(), data); saveData(); loadData(); playLevelUp(); showModal("✅ 匯入成功", `舊版資料已匯入！`);
+                    } else showModal("❌ 匯入失敗", "格式錯誤！");
+                } catch(err) { showModal("❌ 匯入失敗", "讀取錯誤！"); }
+            }; r.readAsText(f); e.target.value = '';
+        }
+
+        function resetData() { playBad(); document.getElementById('resetModal').classList.add('active'); }
+        function confirmResetData() { state = getInitialState(); saveData(); closeModal('resetModal'); loadData(); setTimeout(() => showModal("✅ 重置成功", "班級已重置！"), 300); }
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+        function addHistory(evt) { state.history.unshift({ time: new Date().toLocaleTimeString('zh-TW', {hour: '2-digit', minute:'2-digit'}), event: evt }); if(state.history.length > 20) state.history.pop(); renderHistory(); }
+
+        function givePoints(exp, mood, reason, student = null) {
+            initAudio(); let s = state.petStats[state.currentPetId]; s.exp += exp; s.mood += mood;
+            if (exp > 0) { playClick(); petJump(); document.getElementById('quoteDisplay').innerText = positiveQuotes[Math.floor(Math.random() * positiveQuotes.length)]; } 
+            else { playBad(); document.getElementById('quoteDisplay').innerText = sadQuotes[Math.floor(Math.random() * sadQuotes.length)]; }
+            addHistory(`${student ? `[${student}]` : '[全班]'} ${reason} (${exp > 0 ? '+'+exp : exp}分)`); showFloatingText(exp > 0 ? '+'+exp : exp, exp > 0 ? "#1dd1a1" : "#ff4757"); checkLevelUp(); updateUI(); saveData();
+        }
+
+        function safeGivePoints(exp, mood, reason, stu = null) { if (!window.getSelection().toString().trim()) givePoints(exp, mood, reason, stu); }
+        function feedPet() { if (window.getSelection().toString().trim()) return; initAudio(); playClick(); petJump(); state.petStats[state.currentPetId].hunger += 30; state.petStats[state.currentPetId].mood += 5; showFloatingText("🍖", "#feca57"); addHistory("[全班] 餵食"); updateUI(); saveData(); }
+        function triggerAction(act, r) { if(act === 'poke') { state.petStats[state.currentPetId].mood += 2; playClick(); petJump(); showFloatingText("❤️", "#ff6b81"); document.getElementById('quoteDisplay').innerText = pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)]; updateUI(); } }
+        function openRenameModal() { playClick(); document.getElementById('renameInput').value = state.petStats[state.currentPetId].name; document.getElementById('renameModal').classList.add('active'); }
+        function savePetName() { const n = document.getElementById('renameInput').value.trim(); if(n) { state.petStats[state.currentPetId].name = n; document.getElementById('petNameText').innerText = n; saveData(); closeModal('renameModal'); renderPokedex(); } }
+
+        function triggerGrandSurprise() {
+            const colors = ['#ff6b81', '#48dbfb', '#1dd1a1', '#feca57', '#ffeb3b', '#9b59b6'];
+            for(let i=0; i<100; i++) {
+                let c = document.createElement('div'); c.style = `position:fixed; width:${Math.random()*10+5}px; height:${Math.random()*10+5}px; background:${colors[Math.floor(Math.random()*colors.length)]}; top:-20px; left:${Math.random()*100}vw; opacity:${Math.random()}; transform:rotate(${Math.random()*360}deg); z-index:9999; pointer-events:none;`;
+                document.body.appendChild(c); let d = Math.random()*3+2;
+                c.animate([{transform:'translate3d(0,0,0) rotate(0deg)', opacity:1}, {transform:`translate3d(${Math.random()*200-100}px,100vh,0) rotate(${Math.random()*720}deg)`, opacity:0}], {duration:d*1000, easing:'cubic-bezier(.37,0,.63,1)', fill:'forwards'});
+                setTimeout(() => c.remove(), d*1000);
+            }
+            playLevelUp(); setTimeout(playLevelUp, 400); setTimeout(playLevelUp, 800); document.getElementById('quoteDisplay').innerHTML = '🏆 宇宙最強！所有寵物收集完畢！';
+        }
+
+        function checkLevelUp() {
+            let s = state.petStats[state.currentPetId]; let up = false;
+            while (s.exp >= 100) { s.level++; s.exp -= 100; s.mood = 100; s.hunger = 100; s.energy = 100; up = true; }
+            if(s.exp < 0) { if(s.level > 1) { s.level--; s.exp += 100; } else { s.exp = 0; } }
+            if (up) {
+                playLevelUp(); let msg = `太棒了！${s.name}升到了 等級 ${s.level}！\n`; let icon = ""; let acc = petAccessories[state.currentPetId] || petAccessories[1];
+                if(s.level >= 2 && s.level <= 9) { 
+                    msg += `🎉 解鎖配件：${acc.levels[s.level]}！`; 
+                }
+                else if(s.level >= 10) { 
+                    if(s.level === 10) { msg += `🏆 恭喜達成最高等級！\n獲得【${acc.levels[10]}】！\n`; }
+                    else { msg += `🌟 突破極限，繼續加油！\n`; }
+                    
+                    if(state.unlockedMaxId < 20) { 
+                        state.unlockedMaxId++; 
+                        msg += `\n✨ 解鎖新寵物：【${PET_DEX.find(p=>p.id===state.unlockedMaxId).icon} ${PET_DEX.find(p=>p.id===state.unlockedMaxId).name}】！\n趕快到「寵物圖鑑」看看吧！`; 
+                        icon = "<div class='chest-icon'>🏅</div>"; 
+                    } else if(state.unlockedMaxId === 20) { 
+                        state.unlockedMaxId = 21; 
+                        triggerGrandSurprise(); 
+                        msg += `\n🎉 難以置信！解鎖全圖鑑 20 隻寵物！\n獲得【🏆 宇宙最強班級】！`; 
+                        icon = "<div class='chest-icon'>🏆</div>"; 
+                    } else { 
+                        msg += `\n(圖鑑已全開，可繼續累積點數喔！)`; 
+                        icon = "<div class='chest-icon'>🏅</div>"; 
+                    }
+                }
+                showModal("🎉 升級了！", msg, icon); renderPokedex();
+            }
+        }
+
+        function applyPetColors(def) {
+            ['1','2'].forEach(i => { const s1 = document.querySelector(`#grad_${def.base}_${i} stop:nth-child(1)`); const s2 = document.querySelector(`#grad_${def.base}_${i} stop:nth-child(2)`); if(s1) s1.setAttribute('stop-color', def[i==='1'?'c1':'e1']); if(s2) s2.setAttribute('stop-color', def[i==='1'?'c2':'e2']); });
+        }
+
+        function updateUI() {
+            let s = state.petStats[state.currentPetId]; s.mood = clamp(s.mood, 0, 100); s.hunger = clamp(s.hunger, 0, 100); s.energy = clamp(s.energy, 0, 100);
+            if(document.getElementById('levelDisplay')) document.getElementById('levelDisplay').innerText = `⭐ Lv. ${s.level}`;
+            document.getElementById('expBar').style.width = `${s.exp}%`; document.getElementById('expText').innerText = `${s.exp} / 100`;
+            document.getElementById('moodBar').style.width = `${s.mood}%`; document.getElementById('hungerBar').style.width = `${s.hunger}%`; document.getElementById('energyBar').style.width = `${s.energy}%`;
+            document.getElementById('petNameText').innerText = s.name;
+            const def = PET_DEX.find(p => p.id === state.currentPetId); const con = document.getElementById('pet'); if(con) con.setAttribute('data-pet', state.currentPetId);
+            document.querySelectorAll('.pet-svg').forEach(svg => svg.classList.remove('active')); const actPet = document.getElementById(`pet-${def.base}`); if(actPet) { actPet.classList.add('active'); applyPetColors(def); }
+            document.querySelectorAll('.mood-happy').forEach(el => el.style.display = s.mood > 70 ? 'block' : 'none'); document.querySelectorAll('.mood-sad').forEach(el => el.style.display = s.mood < 30 ? 'block' : 'none'); document.querySelectorAll('.mood-normal').forEach(el => el.style.display = (s.mood <= 70 && s.mood >= 30) ? 'block' : 'none');
+            const th = [{bg:'var(--bg-theme1)'}, {bg:'var(--bg-theme2)'}, {bg:'var(--bg-theme3)'}, {bg:'var(--bg-theme4)'}]; const tIdx = Math.min(Math.floor((s.level - 1) / 3), 3); if(document.getElementById('stage')) document.getElementById('stage').style.background = th[tIdx].bg;
+            
+            // 動態渲染 Emoji 配件 (優化精準定位版本)
+            let dLayer = document.getElementById(`dynamic-acc-${def.base}`);
+            let dLayerBack = document.getElementById(`dynamic-acc-${def.base}-back`); // 取得專屬的背後圖層
+            
+            // 【防呆機制】：如果 SVG 裡面沒有背後圖層，自動動態建立，確保披風等背面配件能順利顯示
+            if (!dLayerBack && dLayer) {
+                dLayerBack = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                dLayerBack.id = `dynamic-acc-${def.base}-back`;
+                let breatheGroup = document.querySelector(`#pet-${def.base} .anime-breathe`);
+                if (breatheGroup) breatheGroup.insertBefore(dLayerBack, breatheGroup.firstChild);
+            }
+
+            if (dLayer) {
+                dLayer.innerHTML = ''; 
+                if (dLayerBack) dLayerBack.innerHTML = ''; // 清空背部圖層
+                
+                let acc = petAccessories[state.currentPetId] || petAccessories[1]; 
+                let icons = acc.icons; 
+                let h = '';
+                let hBack = ''; // 負責繪製在背後的程式碼
+                
+                // 針對不同體型設定對應的中心高度基準 (ey:眼睛高度, ny:脖子高度, cy:肚子高度)
+                const baseOffsets = { 
+                    'dino': {ey: 42, ny: 56, cy: 75}, 
+                    'cat':  {ey: 45, ny: 58, cy: 75}, 
+                    'dog':  {ey: 42, ny: 62, cy: 78}, 
+                    'elf':  {ey: 38, ny: 52, cy: 68} 
+                };
+                const bo = baseOffsets[def.base] || {ey: 43, ny: 58, cy: 75};
+                
+                // 專屬座標與大小設定 (s: 尺寸)
+                const pos = {
+                    2: {x: 50, y: 12, s: 35, anim: 'anime-float'},
+                    3: {x: 82, y: 22, s: 28, anim: 'anime-float'},
+                    4: {x: 50, y: bo.cy, s: 38},
+                    5: {x: 50, y: bo.ny + 8, s: 20},
+                    6: {x: 18, y: 22, s: 25, anim: 'anime-spin'},
+                    7: {x: 50, y: bo.ey, s: 26},
+                    8: {x: 82, y: 65, s: 30, anim: 'anime-wag'},
+                    9: {x: 18, y: 60, s: 32, anim: 'anime-wave'},
+                    10: {x: 50, y: bo.ny + 26, s: 18}
+                };
+                
+                // 特定寵物/配件的專屬覆寫
+                if (def.base === 'dino') {
+                    if (state.currentPetId === 1) { // 小恐龍 (火焰龍王)
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // 隱藏 Emoji，改手繪熔岩裝甲
+                        pos[5] = {x: 20, y: 85, s: 20, anim: 'anime-float'}; // L5 恐龍獎盃：縮小移到左下角
+                        pos[6] = {x: 85, y: 35, s: 0}; // L6 火焰特效：改手繪集中於右上與尾巴
+                        pos[8] = {x: 85, y: 65, s: 0}; // L8 火焰雙刃：改手繪，固定於右側
+                        pos[9] = {x: 50, y: 5, s: 0}; // L9 龍王皇冠：改手繪，貼合頭頂
+                        pos[10] = {x: 50, y: 62, s: 22}; // L10 徽章：上移到脖子胸口位置
+                    } else if (state.currentPetId === 9) { // 小青蛙
+                        pos[3] = {x: 18, y: 22, s: 0}; // 隱藏 Emoji，改手繪水泡氣球放「左手」
+                        pos[4] = {x: 15, y: 40, s: 0}; // 隱藏 Emoji，改手繪絕妙歌喉(音符特效)
+                        pos[5] = {x: 50, y: bo.ny + 6, s: 0}; // 隱藏 Emoji，改手繪帥氣領結
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // 隱藏 Emoji，改手繪透明護目鏡
+                        pos[8] = {x: 50, y: 95, s: 0}; // 隱藏 Emoji，改手繪荷葉池塘
+                        pos[10] = {x: 50, y: bo.ny + 26, s: 18}; // 預設
+                    } else if (state.currentPetId === 20) { // 噴火龍
+                        pos[2] = {x: 50, y: 12, s: 0}; // L2 英勇頭盔：上移貼合頭頂
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 灰色盔甲：隱藏 Emoji 改手繪
+                        pos[5] = {x: 50, y: bo.ny, s: 0}; // L5 火焰領巾：精準上移至脖子交界
+                        pos[8] = {x: 82, y: 25, s: 24, anim: 'anime-flutter'}; // L8 蝙蝠朋友：飄在右上方
+                        pos[9] = {x: 18, y: 65, s: 0}; // L9 龍皇戰鎧：放左側身體旁
+                        pos[10] = {x: 50, y: bo.ny + 26, s: 18}; // 預設
+                    } else {
+                        pos[5] = {x: 25, y: 76, s: 28, anim: 'anime-float'};
+                        pos[8] = {x: 92, y: 82, s: 22, anim: ''};
+                        pos[9] = {x: 50, y: -2, s: 26, anim: 'anime-float'};
+                        pos[10] = {x: 50, y: 62, s: 22};
+                    }
+                }
+                
+                if (def.base === 'cat') {
+                    if (state.currentPetId === 2) { // 小貓咪
+                        pos[5] = {x: 72, y: 15, s: 24, rotate: 15}; // L5 可愛蝴蝶結：放在右邊耳朵上
+                        pos[8] = {x: 22, y: 65, s: 26, rotate: -45, anim: 'anime-wave'}; // L8 好吃小魚：拿在左手
+                        pos[10] = {x: 50, y: 82, s: 22}; // L10 貓王徽章：下移到肚子前方，完全不擋臉
+                    }
+                    if (state.currentPetId === 5) { // 棕熊
+                        pos[2] = {x: 50, y: 16, s: 0}; // 隱藏 Emoji，改用手繪探險帽
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // 隱藏 Emoji，改用手繪斗篷
+                        pos[5] = {x: 50, y: 85, s: 0}; // 隱藏 Emoji，改用手繪探險鞋
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // 隱藏 Emoji，改用手繪圓形墨鏡
+                        pos[8] = {x: 20, y: 25, s: 26, anim: 'anime-flutter'}; // L8 蜜蜂好友：移到左上方飛行
+                        pos[9] = {x: 50, y: 85, s: 0}; // 隱藏 Emoji，改用手繪秘密森林
+                    }
+                    if (state.currentPetId === 7) { // 小狐狸
+                        pos[2] = {x: 50, y: 4, s: 0}; // L2 妖狐帽子：精準在頭頂正上方貼合
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // 隱藏 Emoji，改用手繪神社和服
+                        pos[5] = {x: 88, y: 80, s: 20, anim: 'anime-blink'}; // L5 閃亮狐尾：放在尾巴右側
+                        pos[6] = {x: 50, y: 50, s: 0}; // 隱藏 Emoji，改用手繪環繞紫焰特效
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // 隱藏 Emoji，改用手繪妖狐墨鏡
+                        pos[8] = {x: 88, y: 70, s: 0}; // L8 妖狐符咒：掛在尾巴中後段正上方
+                        pos[9] = {x: 14, y: 72, s: 26, anim: 'anime-float'}; // L9 面具放左手下緣
+                        pos[10] = {x: 50, y: 88, s: 20}; // L10 徽章：大幅下移至肚子和服上方
+                    }
+                    if (state.currentPetId === 8) { // 大貓熊
+                        pos[2] = {x: 50, y: 20, s: 0}; // L2 功夫頭帶：改用手繪紅繩
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 武術服：改用手繪道服
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 墨鏡：改用手繪金黃眼鏡
+                        pos[9] = {x: 18, y: 60, s: 0}; // L9 太陽魔杖：隱藏 Emoji，改用手繪
+                        pos[10] = {x: 50, y: bo.ny + 6, s: 20}; // L10 徽章：上移到脖子
+                    }
+                    if (state.currentPetId === 10) { // 小老虎
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 虎紋戰衣：隱藏Emoji，改用手繪
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 墨鏡：改用手繪黑鏡框與鏡片
+                        pos[10] = {x: 50, y: bo.ny + 16, s: 20}; // L10 徽章：下移至脖子，不擋臉
+                    }
+                    if (state.currentPetId === 12) { // 小粉豬
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 草莓洋裝：隱藏 Emoji，改手繪粉紅洋裝
+                        pos[5] = {x: 50, y: bo.ny + 12, s: 0}; // L5 奶油領結：隱藏 Emoji，改用手繪黃色領結
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 圓型墨鏡：隱藏 Emoji，改用手繪藍色圓框
+                        pos[8] = {x: 22, y: 65, s: 26, rotate: -15, anim: 'anime-wave'}; // L8 甜點蛋糕：改用 Emoji 🍰 拿在左手
+                        pos[9] = {x: 78, y: 62, s: 26, rotate: 15, anim: 'anime-wave'}; // L9 甜蜜糖果：改用 Emoji 🍬 拿在右手
+                    }
+                    if (state.currentPetId === 13) { // 小老鼠
+                        pos[2] = {x: 50, y: 12, s: 0}; // L2 工程帽：手繪黃色帽子
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 科技背心：手繪藍色背心
+                        pos[5] = {x: 50, y: bo.ny + 8, s: 22}; // L5 電路領結：下移到脖子
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 護目鏡：手繪橘色鏡框
+                        pos[8] = {x: 82, y: 65, s: 24, rotate: 15, anim: 'anime-wave'}; // L8 香濃起司：換到右手拿起司 🧀
+                        pos[10] = {x: 50, y: bo.ny + 24, s: 20}; // L10 智慧發明徽章：下移至脖子下方
+                    }
+                    if (state.currentPetId === 14) { // 無尾熊
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 晚安睡衣：手繪白色背心
+                        pos[7] = {x: 20, y: 20, s: 24, anim: 'anime-float'}; // L7 睡眠符號：移到左上方 💤
+                        pos[10] = {x: 50, y: bo.ny + 12, s: 20}; // L10 徽章：上移到脖子
+                    }
+                    if (state.currentPetId === 15) { // 小猴子
+                        pos[2] = {x: 50, y: 16, s: 0}; // L2 探險帽：手繪牛仔帽
+                        pos[4] = {x: 50, y: 85, s: 0}; // L4 叢林跑鞋：手繪綠色鞋子穿在腳上
+                        pos[5] = {x: 50, y: bo.ny + 8, s: 20}; // L5 樹葉領巾：在脖子上
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 探險墨鏡：手繪黑框黑鏡片
+                    }
+                }
+
+                if (def.base === 'dog') {
+                    if (state.currentPetId === 3) {
+                        pos[10] = {x: 50, y: bo.ny + 12, s: 20}; // L10 徽章：下移到脖子上 (小柴犬專屬)
+                    } else if (state.currentPetId === 6) { // 小白兔專屬
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // 隱藏預設 Emoji (改用手繪洋裝)
+                        pos[5] = {x: 35, y: bo.ny + 14, s: 16}; // 🌈 彩虹徽章：胸前左側 (縮小並精準定位，不重疊)
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // 隱藏預設 Emoji (改用手繪愛心眼鏡)
+                        pos[8] = {x: 88, y: 70, s: 16, anim: 'anime-flutter'}; // ✨ 閃亮特效放在尾巴上方
+                        pos[10] = {x: 50, y: bo.ny + 2, s: 20}; // L10 幸運兔徽章：上移到脖子
+                    } else if (state.currentPetId === 11) { // 小獅子專屬
+                        pos[2] = {x: 50, y: 4, s: 0}; // L2 黃金皇冠：端正貼合在頭頂
+                        pos[4] = {x: 50, y: 85, s: 0}; // L4 超速跑鞋：改手繪鞋子在腳上
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 王者墨鏡：改手繪鏡框
+                        pos[8] = {x: 50, y: 45, s: 0}; // L8 黃金鬃毛：隱藏 Emoji，改手繪背景鬃毛
+                        pos[9] = {x: 18, y: 65, s: 0}; // L9 獅王權杖：改手繪拿在「左側身體邊緣」
+                        pos[10] = {x: 50, y: bo.ny + 12, s: 20}; // L10 徽章：下移，在脖子上
+                    } else if (state.currentPetId === 19) { // 獨角獸專屬
+                        pos[4] = {x: 50, y: 50, s: 0}; // L4 聖光降臨：手繪背後光芒
+                        pos[5] = {x: 50, y: bo.ny + 14, s: 20}; // L5 星鑽領結：下移，不擋臉
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 水晶眼鏡：手繪鏡框
+                        pos[8] = {x: 50, y: 50, s: 0}; // L8 彩虹鬃毛：手繪背後彩虹毛
+                        pos[9] = {x: 15, y: 75, s: 0}; // L9 魔法權杖：左下方緊貼身體邊緣
+                        pos[10] = {x: 50, y: bo.ny + 26, s: 20}; // L10 徽章：再下移一點，不擋臉
+                    } else {
+                        pos[10] = {x: 50, y: bo.ny + 2, s: 20}; 
+                    }
+                }
+
+                if (def.base === 'elf') {
+                    if (state.currentPetId === 4) { // 小精靈專屬
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // 漂亮花洋裝
+                        pos[5] = {x: 50, y: 52, s: 24}; // L5 葉子領結：貼齊頭部下緣
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // 透明眼鏡
+                        pos[8] = {x: 18, y: 30, s: 26, anim: 'anime-float'}; // L8 精靈守護神：移到畫面左邊
+                        pos[9] = {x: 50, y: 90, s: 0}; // 魔法花海
+                        pos[10] = {x: 50, y: 57, s: 18}; // L10 森林守護徽章：精準疊加在葉子領結上方
+                    }
+                    if (state.currentPetId === 16) { // 小企鵝專屬
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 極地披風：手繪白衣穿身上
+                        pos[5] = {x: 50, y: bo.ny + 6, s: 0}; // L5 冰藍領結：手繪藍色蝴蝶結
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 滑雪護目鏡：手繪藍色鏡片
+                        pos[8] = {x: 20, y: 60, s: 24, rotate: -45, anim: 'anime-wave'}; // L8 好吃鮮魚：左手拿魚
+                        pos[9] = {x: 82, y: 70, s: 0}; // L9 冰雪法杖：下移，企鵝身體「右側邊緣」
+                    }
+                    if (state.currentPetId === 17) { // 黃色小雞專屬
+                        pos[4] = {x: 50, y: bo.cy, s: 0}; // L4 閃耀披風：手繪寬版穿身上
+                        pos[5] = {x: 50, y: bo.ny + 6, s: 0}; // L5 紫色領結：手繪
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 太陽眼鏡：手繪黑圓框
+                        pos[8] = {x: 50, y: 50, s: 0}; // L8 太陽光芒：手繪背後黃光
+                        pos[9] = {x: 18, y: 70, s: 0}; // L9 金蛋法杖：下移，小雞身體「左側邊緣」
+                    }
+                    if (state.currentPetId === 18) { // 貓頭鷹專屬
+                        pos[4] = {x: 50, y: bo.cy + 5, s: 0}; // L4 星空長袍：手繪黑袍白點，下移不擋臉
+                        pos[5] = {x: 50, y: bo.ny + 6, s: 0}; // L5 智慧領結：手繪白色，下移
+                        pos[7] = {x: 50, y: bo.ey, s: 0}; // L7 智慧眼鏡：隱藏Emoji，改手繪方框
+                        pos[8] = {x: 50, y: 50, s: 0}; // L8 智慧披風：背後紫披風
+                        pos[9] = {x: 18, y: 65, s: 22, anim: 'anime-float', rotate: -15}; // L9 魔法書：拿在左手 📖
+                    }
+                }
+
+                // 畫出 L3 氣球的牽線
+                if (s.level >= 3 && icons[3]) {
+                    if (def.base === 'dino' && state.currentPetId === 9) {
+                        // 小青蛙：左手拿氣球牽線
+                        hBack += `<path d="M 30 60 Q 20 40 18 30" stroke="#353b48" stroke-width="1.5" fill="none" class="anime-float" style="opacity:0.8;"/>`;
+                    } else {
+                        // 預設右手拿氣球牽線
+                        h += `<path d="M ${def.base==='cat'?75:70} 60 Q 85 45 82 22" stroke="#353b48" stroke-width="1.5" fill="none" class="anime-float" style="opacity:0.8;" />`;
+                    }
+                }
+                
+                for(let i=2; i<=10; i++) { 
+                    if(s.level >= i && icons[i]) { 
+                        let p = pos[i]; 
+                        let transform = p.rotate ? `transform="rotate(${p.rotate} ${p.x} ${p.y})"` : '';
+                        
+                        // L4 客製化：寬版黃底黑點豹紋背心 (限恐龍體型 - 一般)
+                        if (def.base === 'dino' && i === 4 && state.currentPetId !== 9 && state.currentPetId !== 20 && state.currentPetId !== 1) {
+                            h += `<path d="M 22 55 Q 50 45 78 55 L 82 80 Q 50 92 18 80 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2"/>
+                                  <circle cx="35" cy="60" r="2.5" fill="#2f3542"/><circle cx="50" cy="55" r="2" fill="#2f3542"/><circle cx="65" cy="62" r="3" fill="#2f3542"/>
+                                  <circle cx="42" cy="70" r="2" fill="#2f3542"/><circle cx="58" cy="72" r="2.5" fill="#2f3542"/><circle cx="30" cy="75" r="1.5" fill="#2f3542"/><circle cx="70" cy="78" r="2" fill="#2f3542"/>`;
+                            continue;
+                        }
+                        
+                        // L7 客製化：精準藍色鏡框護目鏡 (限恐龍體型 - 一般)
+                        if (def.base === 'dino' && i === 7 && state.currentPetId !== 9) {
+                            h += `<rect x="28" y="34" width="16" height="12" rx="4" fill="rgba(72, 219, 251, 0.6)" stroke="#0984e3" stroke-width="2.5"/>
+                                  <rect x="56" y="34" width="16" height="12" rx="4" fill="rgba(72, 219, 251, 0.6)" stroke="#0984e3" stroke-width="2.5"/>
+                                  <path d="M 44 40 L 56 40" stroke="#0984e3" stroke-width="2.5"/>
+                                  <path d="M 28 40 L 22 42 M 72 40 L 78 42" stroke="#353b48" stroke-width="2"/>`;
+                            continue;
+                        }
+
+                        // ===== 小恐龍 (dino base) 的專屬客製化繪圖 =====
+                        if (def.base === 'dino' && state.currentPetId === 1) {
+                            // L4 熔岩裝甲
+                            if (i === 4) {
+                                h += `<path d="M 22 55 Q 50 45 78 55 L 82 80 Q 50 92 18 80 Z" fill="#353b48" stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round"/>
+                                      <path d="M 30 60 L 40 75 M 70 60 L 60 75 M 50 55 L 50 85" stroke="#e74c3c" stroke-width="3" stroke-linecap="round"/>
+                                      <path d="M 30 60 L 40 75 M 70 60 L 60 75 M 50 55 L 50 85" stroke="#f1c40f" stroke-width="1" stroke-linecap="round"/>
+                                      <circle cx="35" cy="70" r="2" fill="#e74c3c"/><circle cx="65" cy="70" r="2" fill="#e74c3c"/>`;
+                                continue;
+                            }
+                            // L6 火焰特效 (右上+尾部)
+                            if (i === 6) {
+                                hBack += `<g class="anime-float">
+                                            <path d="M 85 30 Q 95 20 85 10 Q 75 20 85 30 Z" fill="#e74c3c" stroke="#353b48" stroke-width="1.5"/>
+                                            <path d="M 85 28 Q 90 22 85 15 Q 80 22 85 28 Z" fill="#f1c40f" stroke="none"/>
+                                            <path d="M 85 85 Q 95 75 85 65 Q 75 75 85 85 Z" fill="#e74c3c" stroke="#353b48" stroke-width="1.5"/>
+                                            <path d="M 85 83 Q 90 77 85 70 Q 80 77 85 83 Z" fill="#f1c40f" stroke="none"/>
+                                          </g>`;
+                                continue;
+                            }
+                            // L8 火焰雙刃 (右側)
+                            if (i === 8) {
+                                h += `<g transform="translate(85, 65)"><g class="anime-wave">
+                                        <g transform="rotate(15)">
+                                            <rect x="-2" y="-15" width="4" height="30" fill="#2d3436" stroke="#353b48" stroke-width="1"/>
+                                            <path d="M -4 -15 L 4 -15 L 6 -35 L 0 -45 L -6 -35 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2" stroke-linejoin="round"/>
+                                            <path d="M -2 -15 L 2 -15 L 3 -35 L 0 -40 L -3 -35 Z" fill="#f1c40f" stroke="none"/>
+                                        </g>
+                                      </g></g>`;
+                                continue;
+                            }
+                            // L9 龍王皇冠
+                            if (i === 9) {
+                                h += `<g transform="translate(50, 5)"><g class="anime-float">
+                                        <path d="M -15 5 L -20 -10 L -8 -2 L 0 -15 L 8 -2 L 20 -10 L 15 5 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M -10 5 L -12 -5 L -5 0 L 0 -8 L 5 0 L 12 -5 L 10 5 Z" fill="#f1c40f" stroke="none"/>
+                                        <rect x="-14" y="5" width="28" height="5" fill="#d35400" stroke="#353b48" stroke-width="2.5" rx="2"/>
+                                        <path d="M -18 5 Q -25 -5 -20 -15 Q -15 -5 -12 5" fill="#fef0d9" stroke="#353b48" stroke-width="1.5"/>
+                                        <path d="M 18 5 Q 25 -5 20 -15 Q 15 -5 12 5" fill="#fef0d9" stroke="#353b48" stroke-width="1.5"/>
+                                      </g></g>`;
+                                continue;
+                            }
+                        }
+
+                        // ===== 噴火龍 (dino base) 的專屬客製化繪圖 =====
+                        if (def.base === 'dino' && state.currentPetId === 20) {
+                            if (i === 2) { // 英勇頭盔：完整覆蓋頭部上方，雙圖層鎖定座標
+                                h += `<g transform="translate(50, 10)">
+                                        <path d="M -18 0 C -18 -18, 18 -18, 18 0 Z" fill="#bdc3c7" stroke="#353b48" stroke-width="2.5"/>
+                                        <path d="M -20 0 L 20 0 L 20 5 L -20 5 Z" fill="#7f8c8d" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M -12 -12 Q -18 -22 -6 -22 Q -6 -17 -6 -12 Z" fill="#e74c3c" stroke="#353b48" stroke-width="1.5"/>
+                                        <path d="M 12 -12 Q 18 -22 6 -22 Q 6 -17 6 -12 Z" fill="#e74c3c" stroke="#353b48" stroke-width="1.5"/>
+                                      </g>`;
+                                continue;
+                            }
+                            if (i === 4) {
+                                h += `<path d="M 22 55 Q 50 45 78 55 L 82 80 Q 50 92 18 80 Z" fill="#7f8c8d" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                      <path d="M 35 60 L 65 60 M 40 70 L 60 70 M 45 80 L 55 80" stroke="#95a5a6" stroke-width="3" stroke-linecap="round"/>`;
+                                continue;
+                            }
+                            if (i === 5) { // 火焰領巾：貼附脖子
+                                h += `<path d="M 32 54 Q 50 64 68 54 L 62 66 Q 50 72 38 66 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                      <path d="M 62 64 L 72 78 L 56 70 Z" fill="#c0392b" stroke="#353b48" stroke-width="2" stroke-linejoin="round"/>`;
+                                continue;
+                            }
+                            if (i === 9) { // 龍皇戰鎧盾牌：雙圖層鎖定，緊貼左側身體邊緣
+                                h += `<g transform="translate(18, 65)"><g class="anime-wave" style="transform-origin:0px 0px;">
+                                        <path d="M -12 -15 L 12 -15 L 12 5 L 0 20 L -12 5 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M -6 -8 L 6 -8 L 6 2 L 0 10 L -6 2 Z" fill="#e74c3c" stroke="#c0392b" stroke-width="1.5"/>
+                                        <circle cx="0" cy="-15" r="3" fill="#e74c3c" stroke="#353b48" stroke-width="1"/>
+                                      </g></g>`;
+                                continue;
+                            }
+                        }
+
+                        // ===== 小青蛙 (dino base) 的專屬客製化繪圖 =====
+                        if (def.base === 'dino' && state.currentPetId === 9) {
+                            if (i === 3) {
+                                // 圓形泡泡：雙圖層鎖定，綁在左手牽線的頂端 (18, 30)，底部貼齊線
+                                h += `<g transform="translate(18, 30)"><g class="anime-float">
+                                        <circle cx="0" cy="-14" r="14" fill="rgba(72, 219, 251, 0.4)" stroke="#48dbfb" stroke-width="2.5"/>
+                                        <path d="M -6 -20 A 6 6 0 0 1 2 -22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                                        <circle cx="-4" cy="-10" r="2" fill="#fff" opacity="0.6"/>
+                                        <polygon points="-3,0 3,0 0,4" fill="rgba(72, 219, 251, 0.6)"/>
+                                      </g></g>`;
+                                continue;
+                            }
+                            if (i === 4) {
+                                // 絕妙歌喉：左側有音符特效 (大幅向左移出，並鎖死雙圖層，不擋青蛙身體)
+                                h += `<g transform="translate(10, 45)"><g class="anime-float" style="animation-duration: 4s;">
+                                        <text x="-10" y="-15" font-size="16" fill="#f1c40f" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,0.3));">🎵</text>
+                                        <text x="5" y="5" font-size="14" fill="#ff9ff3" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,0.3));">🎶</text>
+                                        <text x="-15" y="20" font-size="12" fill="#48dbfb" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,0.3));">🎵</text>
+                                      </g></g>`;
+                                continue;
+                            }
+                            if (i === 5) {
+                                // 帥氣紅色蝴蝶結
+                                h += `<g transform="translate(50, 62)">
+                                        <path d="M -14 -8 L 0 0 L -14 8 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M 14 -8 L 0 0 L 14 8 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <circle cx="0" cy="0" r="4" fill="#f1c40f" stroke="#353b48" stroke-width="2.5"/>
+                                      </g>`;
+                                continue;
+                            }
+                            if (i === 7) {
+                                // 透明護目鏡：精準畫在「頂部兩顆凸出的大眼睛(y=22)」上
+                                h += `<g transform="translate(50, 22)">
+                                        <rect x="-26" y="-12" width="22" height="24" rx="4" fill="rgba(255, 255, 255, 0.4)" stroke="#0984e3" stroke-width="3"/>
+                                        <rect x="4" y="-12" width="22" height="24" rx="4" fill="rgba(255, 255, 255, 0.4)" stroke="#0984e3" stroke-width="3"/>
+                                        <path d="M -4 0 L 4 0" stroke="#0984e3" stroke-width="3"/>
+                                        <path d="M -22 -6 L -12 -6 M 8 -6 L 18 -6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                                      </g>`;
+                                continue;
+                            }
+                            if (i === 8) {
+                                // 荷葉池塘：放在背景圖層
+                                hBack += `<g class="anime-breathe" style="transform-origin: 50px 95px;">
+                                            <ellipse cx="50" cy="92" rx="48" ry="12" fill="#74b9ff" stroke="#0984e3" stroke-width="2.5"/>
+                                            <path d="M 15 92 C 5 92, 5 85, 15 85 C 20 85, 25 89, 20 92 Z" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+                                            <path d="M 85 89 C 95 89, 95 82, 85 82 C 80 82, 75 86, 80 89 Z" fill="#2ecc71" stroke="#27ae60" stroke-width="2"/>
+                                            <path d="M 35 96 Q 50 99 65 96" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.6" stroke-linecap="round"/>
+                                          </g>`;
+                                continue;
+                            }
+                        }
+                        
+                        // ===== 小貓咪、棕熊、小狐狸、大貓熊、小老虎 (cat base) 的專屬客製化繪圖 =====
+                        if (def.base === 'cat') {
+                            if (state.currentPetId === 2) {
+                                // L2 魔法帽：自繪漂亮巫師帽，戴在頭頂正上方 (雙圖層鎖死座標)
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 16) scale(1.1)"><g class="anime-float">
+                                                <path d="M -15 15 L 15 15 L 5 -15 Z" fill="#9b59b6" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                                <ellipse cx="0" cy="15" rx="20" ry="5" fill="#8e44ad" stroke="#353b48" stroke-width="2.5"/>
+                                                <polygon points="0,5 -3,15 3,15" fill="#f1c40f"/>
+                                          </g></g>`;
+                                    continue;
+                                }
+                                // L4 星夜斗篷：畫在「背後」圖層
+                                if (i === 4) {
+                                    hBack += `<path d="M 22 55 Q 10 75 15 95 Q 50 105 85 95 Q 90 75 78 55 Z" fill="#2c3e50" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                              <circle cx="35" cy="75" r="1.5" fill="#fff" opacity="0.8"/><circle cx="50" cy="85" r="2" fill="#fff" opacity="0.8"/><circle cx="70" cy="70" r="1" fill="#fff" opacity="0.8"/><circle cx="65" cy="85" r="1.5" fill="#fff" opacity="0.8"/><circle cx="45" cy="70" r="2.5" fill="#f1c40f" opacity="0.9"/>`;
+                                    continue;
+                                }
+                                // L7 魔法眼鏡：自繪圓框眼鏡
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="10" fill="none" stroke="#353b48" stroke-width="2.5"/>
+                                          <circle cx="66" cy="45" r="10" fill="none" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 44 45 L 56 45" stroke="#353b48" stroke-width="2.5"/>`;
+                                    continue;
+                                }
+                                // L9 星星法杖：精準拿在右手 (雙圖層鎖死座標)
+                                if (i === 9) {
+                                    h += `<g transform="translate(75, 62)"><g class="anime-wave" style="transform-origin: 0px 0px;">
+                                                <rect x="-2" y="-35" width="4" height="40" fill="#8e44ad" stroke="#353b48" stroke-width="1.5" rx="2"/>
+                                                <polygon points="0,-40 3,-32 12,-30 6,-23 8,-12 0,-17 -8,-12 -6,-23 -12,-30 -3,-32" fill="#f1c40f" stroke="#353b48" stroke-width="1.5"/>
+                                          </g></g>`;
+                                    continue;
+                                }
+                            }
+                            
+                            // 棕熊專屬客製化繪圖
+                            if (state.currentPetId === 5) {
+                                // L2 探險帽 (雙圖層鎖死)
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 16) scale(1.1)"><g class="anime-float">
+                                                <path d="M -15 8 Q 0 -8 15 8 Z" fill="#d35400" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                                <ellipse cx="0" cy="8" rx="20" ry="4" fill="#e67e22" stroke="#353b48" stroke-width="2.5"/>
+                                          </g></g>`;
+                                    continue;
+                                }
+                                // L4 紫色露營斗篷
+                                if (i === 4) {
+                                    hBack += `<path d="M 22 55 Q 10 75 15 95 Q 50 105 85 95 Q 90 75 78 55 Z" fill="#9b59b6" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                              <path d="M 35 65 L 35 85 M 65 65 L 65 85" stroke="#8e44ad" stroke-width="2" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                                // L5 探險鞋
+                                if (i === 5) {
+                                    h += `<rect x="31" y="81" width="14" height="8" rx="3" fill="#e67e22" stroke="#353b48" stroke-width="2.5"/>
+                                          <rect x="55" y="81" width="14" height="8" rx="3" fill="#e67e22" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 34 85 L 42 85 M 58 85 L 66 85" stroke="#d35400" stroke-width="2" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                                // L7 探險墨鏡
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="10" fill="none" stroke="#2d3436" stroke-width="3"/>
+                                          <circle cx="66" cy="45" r="10" fill="none" stroke="#2d3436" stroke-width="3"/>
+                                          <path d="M 44 45 L 56 45" stroke="#2d3436" stroke-width="3"/>`;
+                                    continue;
+                                }
+                                // L9 秘密森林
+                                if (i === 9) {
+                                    h += `<g class="anime-breathe" style="transform-origin: 50px 90px;">
+                                            <!-- 左側小樹 -->
+                                            <path d="M 18 92 L 18 75" stroke="#8b4513" stroke-width="3" stroke-linecap="round"/>
+                                            <circle cx="18" cy="72" r="7" fill="#2ecc71" stroke="#353b48" stroke-width="1.5"/>
+                                            <circle cx="12" cy="78" r="5" fill="#27ae60" stroke="#353b48" stroke-width="1.5"/>
+                                            <circle cx="24" cy="78" r="5" fill="#27ae60" stroke="#353b48" stroke-width="1.5"/>
+                                            <!-- 右側小樹 -->
+                                            <path d="M 82 92 L 82 75" stroke="#8b4513" stroke-width="3" stroke-linecap="round"/>
+                                            <circle cx="82" cy="72" r="7" fill="#2ecc71" stroke="#353b48" stroke-width="1.5"/>
+                                            <circle cx="76" cy="78" r="5" fill="#27ae60" stroke="#353b48" stroke-width="1.5"/>
+                                            <circle cx="88" cy="78" r="5" fill="#27ae60" stroke="#353b48" stroke-width="1.5"/>
+                                          </g>`;
+                                    continue;
+                                }
+                            }
+
+                            // 小狐狸專屬客製化繪圖
+                            if (state.currentPetId === 7) {
+                                // L2 妖狐帽子：精準在頭頂正上方貼合，不套用浮動動畫
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 4) scale(1.1)">
+                                            <polygon points="-8,0 -16,-12 -2,-4" fill="#fff" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <polygon points="-8,0 -13,-9 -4,-3" fill="#e74c3c"/>
+                                            <polygon points="8,0 16,-12 2,-4" fill="#fff" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <polygon points="8,0 13,-9 4,-3" fill="#e74c3c"/>
+                                            <path d="M -14 2 Q 0 -10 14 2 L 14 8 Q 0 15 -14 8 Z" fill="#fff" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <path d="M -6 6 Q 0 10 6 6" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+                                            <circle cx="-8" cy="3" r="1.5" fill="#e74c3c"/>
+                                            <circle cx="8" cy="3" r="1.5" fill="#e74c3c"/>
+                                          </g>`;
+                                    continue;
+                                }
+                                // L4 神社和服：大幅下移，確保露出完整的臉與嘴巴
+                                if (i === 4) {
+                                    h += `<path d="M 24 72 Q 50 68 76 72 L 80 86 Q 50 93 20 86 Z" fill="#e74c3c" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 38 70 L 50 80 L 62 70" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                                          <rect x="40" y="78" width="20" height="6" rx="2" fill="#f1c40f" stroke="#353b48" stroke-width="2"/>
+                                          <path d="M 50 78 L 50 84" stroke="#353b48" stroke-width="2"/>`;
+                                    continue;
+                                }
+                                // L6 紫焰特效：手繪環繞旋轉紫色火焰形狀 (雙層動畫，保持火焰向上)
+                                if (i === 6) {
+                                    hBack += `<g style="animation: spin 6s linear infinite; transform-origin: 50px 60px;">
+                                                <g transform="translate(10, 60)"><g style="animation: spin 6s linear infinite reverse;">
+                                                    <path d="M 0 10 Q 15 10 0 -20 Q -15 10 0 10 Z" fill="#9b59b6" stroke="#353b48" stroke-width="1.5"/>
+                                                    <path d="M 0 5 Q 8 5 0 -10 Q -8 5 0 5 Z" fill="#e056fd"/>
+                                                </g></g>
+                                                <g transform="translate(90, 60)"><g style="animation: spin 6s linear infinite reverse;">
+                                                    <path d="M 0 10 Q 15 10 0 -20 Q -15 10 0 10 Z" fill="#9b59b6" stroke="#353b48" stroke-width="1.5"/>
+                                                    <path d="M 0 5 Q 8 5 0 -10 Q -8 5 0 5 Z" fill="#e056fd"/>
+                                                </g></g>
+                                                <g transform="translate(50, 105)"><g style="animation: spin 6s linear infinite reverse;">
+                                                    <path d="M 0 10 Q 15 10 0 -20 Q -15 10 0 10 Z" fill="#9b59b6" stroke="#353b48" stroke-width="1.5"/>
+                                                    <path d="M 0 5 Q 8 5 0 -10 Q -8 5 0 5 Z" fill="#e056fd"/>
+                                                </g></g>
+                                              </g>`;
+                                    continue;
+                                }
+                                // L7 妖狐墨鏡
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="9" fill="#2d3436" stroke="#353b48" stroke-width="2.5"/>
+                                          <circle cx="66" cy="45" r="9" fill="#2d3436" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 43 45 L 57 45" stroke="#353b48" stroke-width="2.5"/>
+                                          <!-- 鏡片白色反光 -->
+                                          <path d="M 30 42 L 34 42 M 62 42 L 66 42" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                                // L8 妖狐符咒：長方形紅字，雙圖層鎖死，精準掛在尾巴上並隨之擺動
+                                if (i === 8) {
+                                    hBack += `<g transform="translate(82, 60)"><g class="anime-wag" style="transform-origin: -17px 15px;">
+                                                <rect x="-6" y="-12" width="12" height="24" fill="#fef0d9" stroke="#353b48" stroke-width="2" rx="1"/>
+                                                <path d="M -3 -8 L 3 -8 M -1 -4 L -1 6 M -3 0 L 3 0 M -3 5 L 3 5" stroke="#e74c3c" stroke-width="1.5" stroke-linecap="round"/>
+                                              </g></g>`;
+                                    continue;
+                                }
+                            }
+
+                            // 大貓熊專屬客製化繪圖
+                            if (state.currentPetId === 8) {
+                                // L2 功夫頭帶：紅色綁繩
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 24)">
+                                            <path d="M -25 0 Q 0 8 25 0" fill="none" stroke="#e74c3c" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M 25 0 Q 30 5 35 15 M 25 0 Q 35 0 45 5" fill="none" stroke="#e74c3c" stroke-width="3" stroke-linecap="round" class="anime-flutter" style="transform-origin: 25px 0px;"/>
+                                          </g>`;
+                                    continue;
+                                }
+                                // L4 武術服：白色寬版道服，露出腳
+                                if (i === 4) {
+                                    h += `<path d="M 20 62 Q 50 52 80 62 L 84 82 Q 50 88 16 82 Z" fill="#ffffff" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 35 59 L 50 72 L 65 59" fill="none" stroke="#2c3e50" stroke-width="3" stroke-linecap="round"/>
+                                          <path d="M 16 75 Q 50 80 84 75" fill="none" stroke="#2c3e50" stroke-width="4"/>`;
+                                    continue;
+                                }
+                                // L7 金黃眼鏡
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="10" fill="none" stroke="#f1c40f" stroke-width="3"/>
+                                          <circle cx="66" cy="45" r="10" fill="none" stroke="#f1c40f" stroke-width="3"/>
+                                          <path d="M 44 45 L 56 45" stroke="#f1c40f" stroke-width="3"/>`;
+                                    continue;
+                                }
+                                // L9 武僧太陽法杖 (雙圖層)
+                                if (i === 9) {
+                                    h += `<g transform="translate(20, 60)"><g class="anime-wave" style="transform-origin: 0px 0px;">
+                                                <rect x="-2" y="-45" width="4" height="45" fill="#8b4513" stroke="#353b48" stroke-width="1.5" rx="2"/>
+                                                <!-- 太陽圖案 -->
+                                                <circle cx="0" cy="-45" r="8" fill="#e74c3c" stroke="#353b48" stroke-width="1.5"/>
+                                                <path d="M 0 -57 L 0 -59 M 0 -33 L 0 -31 M -12 -45 L -14 -45 M 12 -45 L 14 -45 M -8 -53 L -10 -55 M 8 -37 L 10 -35 M -8 -37 L -10 -35 M 8 -53 L 10 -55" stroke="#f1c40f" stroke-width="2.5" stroke-linecap="round"/>
+                                                <circle cx="0" cy="-45" r="4" fill="#f1c40f"/>
+                                          </g></g>`;
+                                    continue;
+                                }
+                            }
+
+                            // 小老虎專屬客製化繪圖
+                            if (state.currentPetId === 10) {
+                                // L4 虎紋戰衣：黃色衣服上有黑色條紋
+                                if (i === 4) {
+                                    h += `<path d="M 26 65 Q 50 55 74 65 L 78 82 Q 50 92 22 82 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 32 66 L 38 72 M 68 66 L 62 72 M 28 75 L 36 80 M 72 75 L 64 80 M 45 62 L 48 70 M 55 62 L 52 70 M 50 78 L 50 85" stroke="#2d3436" stroke-width="3" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                                // L7 墨鏡：黑鏡片，框在眼睛上
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="9" fill="#2d3436" stroke="#353b48" stroke-width="2.5"/>
+                                          <circle cx="66" cy="45" r="9" fill="#2d3436" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 43 45 L 57 45" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 30 42 L 34 42 M 62 42 L 66 42" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                            }
+
+                            // 小粉豬專屬客製化繪圖
+                            if (state.currentPetId === 12) {
+                                // L4 草莓洋裝：手繪粉紅洋裝，寬版不蓋臉
+                                if (i === 4) {
+                                    h += `<path d="M 24 66 Q 50 56 76 66 L 80 86 Q 50 93 20 86 Z" fill="#ffb8b8" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <circle cx="50" cy="72" r="2.5" fill="#fff"/><circle cx="50" cy="80" r="2.5" fill="#fff"/>
+                                          <!-- 洋裝上的點綴 -->
+                                          <circle cx="35" cy="75" r="1.5" fill="#e74c3c"/><circle cx="65" cy="75" r="1.5" fill="#e74c3c"/><circle cx="45" cy="82" r="1.5" fill="#e74c3c"/><circle cx="55" cy="82" r="1.5" fill="#e74c3c"/>`;
+                                    continue;
+                                }
+                                // L5 奶油領結：手繪黃色領結
+                                if (i === 5) {
+                                    h += `<g transform="translate(50, ${bo.ny + 12})">
+                                            <path d="M -12 -6 L 0 0 L -12 6 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <path d="M 12 -6 L 0 0 L 12 6 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <circle cx="0" cy="0" r="4" fill="#fff" stroke="#353b48" stroke-width="2.5"/>
+                                          </g>`;
+                                    continue;
+                                }
+                                // L7 圓型墨鏡：水藍色無鏡片圓框
+                                if (i === 7) {
+                                    h += `<circle cx="34" cy="45" r="9" fill="none" stroke="#0984e3" stroke-width="3"/>
+                                          <circle cx="66" cy="45" r="9" fill="none" stroke="#0984e3" stroke-width="3"/>
+                                          <path d="M 43 45 L 57 45" stroke="#0984e3" stroke-width="3"/>`;
+                                    continue;
+                                }
+                            }
+
+                            // 小老鼠專屬客製化繪圖
+                            if (state.currentPetId === 13) {
+                                // L2 工程帽：手繪黃色帽子
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 12)">
+                                            <path d="M -20 6 Q 0 -12 20 6 L 25 10 L -25 10 Z" fill="#f1c40f" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <path d="M -25 10 Q 0 16 25 10" fill="none" stroke="#353b48" stroke-width="2.5"/>
+                                          </g>`;
+                                    continue;
+                                }
+                                // L4 科技背心：手繪寬版藍色背心
+                                if (i === 4) {
+                                    h += `<path d="M 28 65 Q 50 55 72 65 L 75 80 Q 50 88 25 80 Z" fill="#3498db" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 40 62 L 40 82 M 60 62 L 60 82" stroke="#2980b9" stroke-width="2"/>
+                                          <rect x="42" y="70" width="16" height="8" rx="2" fill="#f1c40f" stroke="#353b48" stroke-width="2"/>`;
+                                    continue;
+                                }
+                                // L7 護目鏡：橘色鏡框
+                                if (i === 7) {
+                                    h += `<rect x="25" y="38" width="18" height="12" rx="3" fill="none" stroke="#e67e22" stroke-width="3"/>
+                                          <rect x="57" y="38" width="18" height="12" rx="3" fill="none" stroke="#e67e22" stroke-width="3"/>
+                                          <line x1="43" y1="44" x2="57" y2="44" stroke="#e67e22" stroke-width="3"/>`;
+                                    continue;
+                                }
+                            }
+
+                            // 無尾熊專屬客製化繪圖
+                            if (state.currentPetId === 14) {
+                                // L4 晚安睡衣：手繪寬版白色背心
+                                if (i === 4) {
+                                    h += `<path d="M 26 65 Q 50 55 74 65 L 76 82 Q 50 90 24 82 Z" fill="#fff" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 40 60 L 40 85 M 60 60 L 60 85" stroke="#dfe6e9" stroke-width="2"/>`;
+                                    continue;
+                                }
+                            }
+
+                            // 小猴子專屬客製化繪圖
+                            if (state.currentPetId === 15) {
+                                // L2 探險帽：手繪咖啡色牛仔帽
+                                if (i === 2) {
+                                    h += `<g transform="translate(50, 16)">
+                                            <path d="M -15 0 Q 0 -20 15 0 Z" fill="#a0522d" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <ellipse cx="0" cy="2" rx="22" ry="6" fill="#8b4513" stroke="#353b48" stroke-width="2.5"/>
+                                          </g>`;
+                                    continue;
+                                }
+                                // L4 叢林跑鞋：穿在腳上
+                                if (i === 4) {
+                                    h += `<rect x="31" y="81" width="14" height="8" rx="4" fill="#2ecc71" stroke="#353b48" stroke-width="2.5"/>
+                                          <rect x="55" y="81" width="14" height="8" rx="4" fill="#2ecc71" stroke="#353b48" stroke-width="2.5"/>
+                                          <path d="M 33 85 L 43 85 M 57 85 L 67 85" stroke="#fff" stroke-width="2"/>`;
+                                    continue;
+                                }
+                                // L7 探險墨鏡：黑鏡片黑鏡框
+                                if (i === 7) {
+                                    h += `<path d="M 28 38 L 46 38 L 43 48 L 31 48 Z" fill="#2d3436" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <path d="M 54 38 L 72 38 L 69 48 L 57 48 Z" fill="#2d3436" stroke="#353b48" stroke-width="2.5" stroke-linejoin="round"/>
+                                          <line x1="46" y1="42" x2="54" y2="42" stroke="#353b48" stroke-width="2.5"/>
+                                          <!-- 鏡片反光 -->
+                                          <path d="M 32 40 L 38 40 M 58 40 L 64 40" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>`;
+                                    continue;
+                                }
+                            }
+                        }
+                        
+                        // 一般 Emoji 配件渲染 (有對應 emoji 的才會跑到這裡)
+                        h += `<text x="${p.x}" y="${p.y}" font-size="${p.s}" text-anchor="middle" dominant-baseline="central" class="${p.anim || ''}" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5));" ${transform}>${icons[i]}</text>`; 
+                    } 
+                }
+                
+                dLayer.innerHTML = h;
+                if (dLayerBack) dLayerBack.innerHTML = hBack;
+            }
+            
+            // 處理小白兔 (L8) 的黃色閃亮尾巴
+            const rabbitTail = document.querySelector('#pet-dog .m-6');
+            if (rabbitTail) {
+                if (state.currentPetId === 6 && s.level >= 8) {
+                    rabbitTail.setAttribute('fill', '#f1c40f'); // 變成黃色尾巴
+                } else {
+                    rabbitTail.setAttribute('fill', 'url(#grad_dog_1)'); // 復原為預設白尾巴
+                }
+            }
+
+            document.querySelectorAll('.pet-svg').forEach(svg => { if (s.level >= 8) svg.classList.add('evolved'); else svg.classList.remove('evolved'); });
+            const acc = petAccessories[state.currentPetId] || petAccessories[1]; const lI = {2:'🎩', 3:'🎈', 4:'👕', 5:'🎀', 6:'✨', 7:'🕶️', 8:'🐉', 9:'🪄', 10:'🏅'};
+            for(let i=2; i<=10; i++) { const t = document.getElementById('unlock-text-'+i); if(t) t.innerText = `${lI[i]} Lv.${i} 解鎖：${acc.levels[i]}`; const l = document.getElementById('unlock-'+i); if(l) l.innerText = s.level >= i ? "✅" : "🔒"; }
+        }
+
+        function renderPokedex() {
+            const grid = document.getElementById('pokedexGrid'); grid.innerHTML = '';
+            PET_DEX.forEach(p => {
+                const u = p.id <= state.unlockedMaxId || state.unlockedMaxId >= 21; const s = state.petStats[p.id]; const m = s && s.level >= 10;
+                grid.innerHTML += `<div class="pet-card ${p.id === state.currentPetId ? 'selected' : ''} ${!u ? 'locked' : ''}" onclick="if(${u}) selectPet(${p.id}); else { playBad(); showModal('🔒 尚未解鎖', '養到 Lv.10 解鎖喔！'); }"><div style="font-size: 2.5rem; margin-bottom: 5px; position:relative;">${u ? p.icon : '🔒'}${m ? '<div class="pet-badge">🏅</div>' : ''}</div><div style="font-size:0.85rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${u ? (s ? s.name : p.name) : '???'}</div>${u ? `<div style="font-size:0.75rem; color:#888; margin-top:2px;">Lv.${s ? s.level : 1}</div>` : ''}</div>`;
+            });
+        }
+
+        function switchTab(id) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); event.currentTarget.classList.add('active'); document.getElementById(id).classList.add('active'); playClick(); }
+        function selectPet(id) { state.currentPetId = id; if(!state.petStats[id]) state.petStats[id] = { level: 1, exp: 0, mood: 50, hunger: 50, energy: 100, name: PET_DEX.find(p => p.id === id).name }; playClick(); updateUI(); renderPokedex(); saveData(); }
+        function adjustGroupPts(d) { const i = document.getElementById('groupPtsInput'); i.value = (parseInt(i.value) || 0) + d; playClick(); renderGroups(); }
+        function renderGroups() { const g = document.getElementById('groupGrid'); if(!g) return; g.innerHTML = ''; const p = parseInt(document.getElementById('groupPtsInput').value) || 0; state.groups.forEach(grp => { g.innerHTML += `<div class="action-btn-wrapper"><button class="del-action-btn" onclick="deleteGroup('${grp.id}', event)">✖</button><div class="btn btn-blue selectable-text" style="width: 100%; height: 100%;" onclick="if(!window.getSelection().toString().trim()) scoreGroup('${grp.id}')"><span>🎯</span>${grp.name} <small>${p > 0 ? '+'+p : p}分</small></div></div>`; }); }
+        function addGroup() { const i = document.getElementById('newGroupName'); const n = i.value.trim(); if (n) { state.groups.push({ id: 'grp_' + Date.now(), name: n }); i.value = ''; playClick(); renderGroups(); renderStudents(); saveData(); } }
+        function deleteGroup(id, e) { e.stopPropagation(); state.groups = state.groups.filter(g => g.id !== id); state.students.forEach(s => { if(s.groupId === id) s.groupId = null; }); playClick(); renderGroups(); renderStudents(); saveData(); }
+        function updateStudentGroup(id, gid) { const s = state.students.find(x => x.id === id); if (s) { s.groupId = gid || null; saveData(); playClick(); } }
+        function scoreGroup(id) { const g = state.groups.find(x => x.id === id); const p = parseInt(document.getElementById('groupPtsInput').value) || 0; if(!g || p===0) return; const stu = state.students.filter(s => s.groupId === id); if(stu.length === 0) return showModal("⚠️ 小組沒人喔", "請先分配學生！"); stu.forEach(s => s.pts += p); givePoints(p, p>0?5:-5, p>0?'小組優良':'小組提醒', g.name); renderStudents(); saveData(); }
+        function openClassScoreModal(t) { playClick(); currentClassScoreType = t; const ti = document.getElementById('classScoreTitle'); const b = document.getElementById('classScoreConfirmBtn'); const i = document.getElementById('classScoreInput'); i.value = '1'; if (t === 'add') { ti.innerText = `🌟 為全班加分`; ti.style.color = 'var(--success)'; b.style.background = 'var(--success)'; b.innerText = '確定加分'; } else { ti.innerText = `⚠️ 為全班扣分`; ti.style.color = 'var(--danger)'; b.style.background = 'var(--danger)'; b.innerText = '確定扣分'; } document.getElementById('classScoreModal').classList.add('active'); setTimeout(() => { i.focus(); i.select(); }, 100); }
+        function confirmClassScore() { const v = parseInt(document.getElementById('classScoreInput').value); if (isNaN(v) || v <= 0) return showModal("⚠️ 錯誤", "請輸入>0數字！"); if(state.students.length === 0) { closeModal('classScoreModal'); setTimeout(() => showModal("⚠️ 沒人", "請先新增學生！"), 300); return; } const c = currentClassScoreType === 'add' ? v : -v; state.students.forEach(s => s.pts += c); givePoints(c, c>0 ? Math.min(v,5) : Math.max(-v,-5), c>0?'全班優良':'全班提醒'); renderStudents(); saveData(); closeModal('classScoreModal'); }
+
+        function renderRanking() {
+            const gl = document.getElementById('groupRankList'); if(gl) {
+                const gs = state.groups.map(g => ({ ...g, totalPts: state.students.filter(s => s.groupId === g.id).reduce((sum, s) => sum + s.pts, 0) })).sort((a, b) => b.totalPts - a.totalPts);
+                gl.innerHTML = gs.length ? gs.map((g, i) => `<div class="rank-item ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}"><div class="rank-num">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span style="font-size:1.3rem; color:#888;">${i+1}</span>`}</div><div class="rank-name">${g.name}</div><div class="rank-pts">${g.totalPts} 點</div></div>`).join('') : '<div style="color: #888;">無資料</div>';
+            }
+            const sl = document.getElementById('studentRankList'); if(sl) {
+                const ss = [...state.students].sort((a, b) => b.pts - a.pts);
+                sl.innerHTML = ss.length ? ss.map((s, i) => `<div class="rank-item ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}"><div class="rank-num">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span style="font-size:1.3rem; color:#888;">${i+1}</span>`}</div><div class="rank-name">${s.name}</div><div class="rank-pts">${s.pts} 點</div></div>`).join('') : '<div style="color: #888;">無資料</div>';
+            }
+        }
+
+        function renderActions() {
+            const p = document.getElementById('positiveGrid'); p.innerHTML = ''; state.positiveActions.forEach(a => p.innerHTML += `<div class="action-btn-wrapper"><button class="del-action-btn" onclick="deleteAction('pos', '${a.id}', event)">✖</button><div class="btn btn-green selectable-text" style="width:100%; height:100%;" onclick="safeGivePoints(${a.pts}, ${a.mood}, '${a.text}')"><span>${a.icon}</span>${a.text} <small>+${a.pts}</small></div></div>`); p.innerHTML += `<div class="action-btn-wrapper"><div class="btn btn-yellow selectable-text" style="width:100%; height:100%;" onclick="feedPet()"><span>🍖</span>餵食寵物 <small>飽食UP</small></div></div>`;
+            const n = document.getElementById('negativeGrid'); n.innerHTML = ''; state.negativeActions.forEach(a => n.innerHTML += `<div class="action-btn-wrapper"><button class="del-action-btn" onclick="deleteAction('neg', '${a.id}', event)">✖</button><div class="btn ${a.colorClass} selectable-text" style="width:100%; height:100%;" onclick="safeGivePoints(${a.pts}, ${a.mood}, '${a.text}')"><span>${a.icon}</span>${a.text} <small>${a.pts}</small></div></div>`);
+        }
+        function addAction(t) { const iBtn = document.getElementById(t+'IconBtn'); const txt = document.getElementById(t+'Text').value.trim(); const pt = parseInt(document.getElementById(t+'Pts').value) || (t==='pos'?5:2); if(txt) { if(t==='pos') state.positiveActions.push({ id: 'pa_'+Date.now(), text: txt, pts: Math.abs(pt), mood: Math.abs(pt)+2, icon: iBtn.innerText || '✨', colorClass: 'btn-green' }); else state.negativeActions.push({ id: 'na_'+Date.now(), text: txt, pts: -Math.abs(pt), mood: -Math.abs(pt)*5, icon: iBtn.innerText || '⚠️', colorClass: 'btn-gray' }); document.getElementById(t+'Text').value = ''; iBtn.innerText = t==='pos'?'✨':'⚠️'; playClick(); renderActions(); saveData(); } }
+        function deleteAction(t, id, e) { e.stopPropagation(); if(t==='pos') state.positiveActions = state.positiveActions.filter(a => a.id !== id); else state.negativeActions = state.negativeActions.filter(a => a.id !== id); playClick(); renderActions(); saveData(); }
+        function renderTasks() { const l = document.getElementById('taskList'); l.innerHTML = ''; state.tasks.forEach(t => l.innerHTML += `<div class="task-item ${t.done?'done':''}"><span style="flex:1; display:flex; align-items:center; gap:8px;"><span class="clickable-icon" ${!t.done?`onclick="completeTask('${t.id}')"`:''}>${t.done?'✅':(t.icon||'📌')}</span><span class="task-text selectable-text">${t.text} (+${t.pts}分)</span></span><div style="display:flex; gap:5px; align-items:center;">${!t.done?`<button class="task-btn" onclick="completeTask('${t.id}')">完成</button>`:'<span style="color:var(--success); font-weight:bold; margin-right:5px;">已達成</span>'}<button class="task-btn task-del-btn" onclick="deleteTask('${t.id}')">✖</button></div></div>`); }
+        function addTask() { const ib = document.getElementById('taskIconBtn'); const n = document.getElementById('newTaskName'); const p = document.getElementById('newTaskPts'); if(n.value.trim()) { state.tasks.push({id:'t_'+Date.now(), text:n.value.trim(), done:false, pts:parseInt(p.value)||5, icon:ib.innerText}); n.value=''; p.value='5'; ib.innerText='📌'; playClick(); renderTasks(); saveData(); } }
+        function deleteTask(id) { state.tasks = state.tasks.filter(t => t.id !== id); playClick(); renderTasks(); saveData(); }
+        function completeTask(id) { const t = state.tasks.find(x => x.id === id); if(t && !t.done) { t.done = true; state.petStats[state.currentPetId].energy = Math.min(100, state.petStats[state.currentPetId].energy + 20); givePoints(t.pts, 5, `完成任務：${t.text}`); renderTasks(); } }
+
+        function renderStudents() {
+            const l = document.getElementById('studentList'); l.innerHTML = '';
+            state.students.forEach(s => {
+                let opts = `<option value="">未分組</option>` + state.groups.map(g => `<option value="${g.id}" ${s.groupId===g.id?'selected':''}>${g.name}</option>`).join('');
+                l.innerHTML += `<div class="student-item"><div style="flex:1; display:flex; flex-direction:column; gap:4px; padding-right:8px;"><span class="selectable-text" style="word-break:break-word; line-height:1.3;" title="${s.name}">${s.name}</span><select onchange="updateStudentGroup(${s.id}, this.value)" style="padding:2px 4px; border-radius:4px; border:2px solid var(--ui-border); background:white; font-size:0.85rem; font-weight:bold; color:var(--ui-border); width:fit-content;">${opts}</select></div><div class="student-actions"><span class="student-pts">${s.pts} 分</span><button onclick="openRedeemModal(${s.id})" style="color:var(--warning);" title="兌換">🎁</button><button onclick="generateStudentPraise('${s.name}', ${s.pts})" style="color:#a29bfe;" title="AI 鼓勵">✨</button><button onclick="openStudentScoreModal(${s.id}, 'add')" style="color:var(--success)">+</button><button onclick="openStudentScoreModal(${s.id}, 'sub')" style="color:var(--danger)">-</button><button class="student-del-btn" onclick="deleteStudent(${s.id})">✖</button></div></div>`;
+            }); renderRanking();
+        }
+        function addStudent() { const i = document.getElementById('newStudentName'); if(i.value.trim()) { state.students.push({ id: Date.now(), name: i.value.trim(), pts: 0, groupId: null }); i.value = ''; playClick(); renderStudents(); saveData(); } }
+        function openStudentScoreModal(id, type) { playClick(); const s = state.students.find(x => x.id === id); if(!s) return; currentScoreTarget = { id, type }; const t = document.getElementById('studentScoreTitle'); const b = document.getElementById('studentScoreConfirmBtn'); const i = document.getElementById('studentScoreInput'); i.value = '1'; if(type === 'add') { t.innerText = `➕ 為 ${s.name} 加分`; t.style.color = 'var(--success)'; b.style.background = 'var(--success)'; b.innerText = '加分'; } else { t.innerText = `➖ 為 ${s.name} 扣分`; t.style.color = 'var(--danger)'; b.style.background = 'var(--danger)'; b.innerText = '扣分'; } document.getElementById('studentScoreModal').classList.add('active'); setTimeout(() => { i.focus(); i.select(); }, 100); }
+        function confirmStudentScore() { const v = parseInt(document.getElementById('studentScoreInput').value); if(isNaN(v) || v<=0) return showModal("⚠️ 錯誤", "請輸入大於0數字！"); const s = state.students.find(x => x.id === currentScoreTarget.id); if(s) { const c = currentScoreTarget.type === 'add' ? v : -v; s.pts += c; givePoints(c, c>0?Math.min(v,5):Math.max(-v,-5), c>0?'優良':'提醒', s.name); renderStudents(); saveData(); } closeModal('studentScoreModal'); }
+        function deleteStudent(id) { state.students = state.students.filter(s => s.id !== id); playClick(); renderStudents(); saveData(); }
+
+        function renderGifts() { const g = document.getElementById('giftGrid'); g.innerHTML = ''; state.gifts.forEach(gf => g.innerHTML += `<div class="action-btn-wrapper"><button class="del-action-btn" onclick="deleteGift('${gf.id}', event)">✖</button><div class="btn btn-yellow selectable-text" style="width:100%; height:100%; cursor:auto;"><span>${gf.icon}</span>${gf.name} <small>${gf.pts} 點</small></div></div>`); }
+        function addGift() { const iBtn = document.getElementById('giftIconBtn'); const n = document.getElementById('newGiftName').value.trim(); const p = parseInt(document.getElementById('newGiftPts').value) || 10; if(n) { state.gifts.push({ id: 'g_'+Date.now(), name: n, pts: Math.abs(p), icon: iBtn.innerText || '🎁' }); document.getElementById('newGiftName').value = ''; iBtn.innerText = '🎫'; playClick(); renderGifts(); saveData(); } }
+        function deleteGift(id, e) { e.stopPropagation(); state.gifts = state.gifts.filter(g => g.id !== id); playClick(); renderGifts(); saveData(); }
+        function openRedeemModal(id) { playClick(); const s = state.students.find(x => x.id === id); if(!s) return; document.getElementById('redeemStudentInfo').innerText = `🧑‍🎓 ${s.name} (${s.pts}分)`; const l = document.getElementById('redeemGiftList'); l.innerHTML = state.gifts.length ? state.gifts.map(g => `<button class="btn ${s.pts>=g.pts?'btn-green':'btn-gray'}" style="padding:10px; font-size:1rem; opacity:${s.pts>=g.pts?'1':'0.6'}" ${s.pts>=g.pts?`onclick="confirmRedeem(${s.id}, '${g.id}')"`:'disabled'}><span style="font-size:1.5rem;">${g.icon}</span>${g.name}<br><small>(-${g.pts}分)</small></button>`).join('') : '<div style="grid-column:span 2; color:#888;">無禮物</div>'; document.getElementById('redeemModal').classList.add('active'); }
+        function confirmRedeem(sid, gid) { const s = state.students.find(x => x.id === sid); const g = state.gifts.find(x => x.id === gid); if(s && g && s.pts >= g.pts) { s.pts -= g.pts; closeModal('redeemModal'); addHistory(`[${s.name}] 兌換 ${g.icon} ${g.name} (-${g.pts}分)`); playLevelUp(); renderStudents(); saveData(); setTimeout(() => showModal("🎁 兌換成功！", `恭喜 ${s.name} 兌換【${g.icon} ${g.name}】！`), 300); } }
+
+        function renderHistory() { document.getElementById('historyList').innerHTML = state.history.map(h => `<div class="history-item"><span class="history-time">${h.time}</span> <span class="selectable-text">${h.event}</span></div>`).join(''); }
+        function petJump() { const p = document.getElementById('pet'); p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump'); }
+        function showFloatingText(t, c) { const s = document.getElementById('stage'); if(!s) return; const f = document.createElement('div'); f.className = 'floating-text'; f.innerText = t; f.style.color = c; f.style.left = `calc(50% + ${Math.random()*60-30}px)`; f.style.top = '80px'; s.appendChild(f); setTimeout(() => f.remove(), 1000); }
+        function showModal(t, d, i = "") { document.getElementById('msgTitle').innerText = t; document.getElementById('msgDesc').innerHTML = d.replace(/\n/g, '<br>'); const idiv = document.getElementById('msgIcon'); if(i) { idiv.innerHTML = i; idiv.style.display = "block"; } else idiv.style.display = "none"; document.getElementById('msgModal').classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); playClick(); }
+
+        setInterval(() => { state.petStats[state.currentPetId].hunger -= 1; state.petStats[state.currentPetId].energy -= 1; updateUI(); saveData(); }, 60000);
+        function initEmojiPicker() { const p = document.createElement('div'); p.className = 'emoji-picker'; p.id = 'emojiPicker'; emojiList.forEach(e => { const b = document.createElement('button'); b.innerText = e; b.onclick = (evt) => { evt.stopPropagation(); if (currentEmojiTarget) document.getElementById(currentEmojiTarget).innerText = e; p.style.display = 'none'; playClick(); }; p.appendChild(b); }); document.body.appendChild(p); document.addEventListener('click', (e) => { if (!e.target.closest('#emojiPicker') && !e.target.classList.contains('icon-btn')) p.style.display = 'none'; }); }
+        function openEmojiPicker(e, id) { e.stopPropagation(); currentEmojiTarget = id; const p = document.getElementById('emojiPicker'); const r = e.target.getBoundingClientRect(); p.style.display = 'grid'; p.style.top = (r.bottom + window.scrollY + 5) + 'px'; p.style.left = (r.left + window.scrollX) + 'px'; playClick(); }
+        window.addEventListener('beforeunload', () => saveData()); window.onload = initApp;
+    </script>
+</body>
+</html>
